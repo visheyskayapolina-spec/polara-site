@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polara · 2027 waitlist</title>
+<meta name="description" content="Join the Polara waitlist: early access to the AI planner that glows with you, and the founding member price.">
+<meta property="og:title" content="Polara · Your 2027 starts here">
+<meta property="og:description" content="Join the waitlist for early access and the founding member price.">
+<meta name="theme-color" content="#4A0A15">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#FFF3EA;background:#4A0A15;background-image:radial-gradient(120% 70% at 50% 0%,#8A1A2E 0%,#5A0C1E 45%,#3A0612 100%);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;position:relative}
+.top{align-self:stretch;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;color:#FFF3EA;text-decoration:none}
+.logo sup{font-size:12px;color:#F4C9D4}
+.pill{font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,240,232,.08);border:1px solid rgba(255,230,220,.2)}
+.neon{font-family:'Pinyon Script',cursive;font-size:clamp(54px,16vw,78px);line-height:1;margin:6px 0 0;color:#FFF3EA;text-shadow:0 0 8px #fff,0 0 22px #FF8FAB,0 0 46px #FF3B6B;font-weight:400}
+.pola{width:110px;filter:drop-shadow(0 0 16px #FF7A98) drop-shadow(0 0 34px #FF3B6B);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(3deg)}}
+h1{font-size:clamp(28px,8vw,38px);line-height:1.1;margin:0;letter-spacing:-.02em}
+h1 em{font-family:'Pinyon Script',cursive;font-style:normal;font-weight:400;font-size:1.35em;color:#F4C9D4;text-shadow:0 0 14px rgba(255,143,171,.7)}
+.sub{margin:0;font-size:16px;line-height:1.55;color:rgba(255,243,234,.85)}
+.card{align-self:stretch;background:rgba(58,6,18,.55);border:1px solid rgba(255,230,220,.2);border-radius:28px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+form{display:flex;flex-direction:column;gap:12px;text-align:left}
+label.f{font-size:13px;font-weight:700;color:#F4C9D4}
+input[type=email],input[type=text]{width:100%;min-height:52px;border-radius:16px;border:1px solid rgba(255,230,220,.28);background:rgba(255,240,232,.07);color:#FFF3EA;font:inherit;font-size:16px;padding:0 16px;outline:none}
+input:focus{border-color:#F4C9D4;box-shadow:0 0 0 3px rgba(244,201,212,.25)}
+input::placeholder{color:rgba(255,243,234,.45)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:rgba(255,243,234,.8)}
+.chk input{margin-top:2px;width:18px;height:18px;accent-color:#F4C9D4;flex:none}
+.chk a{color:#F4C9D4}
+button{min-height:54px;border:0;border-radius:999px;background:#F6E7DC;color:#5C0E1C;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 0 26px rgba(255,150,180,.5);transition:transform .15s}
+button:active{transform:scale(.98)}
+button[disabled]{opacity:.6}
+.err{color:#FFB3C1;font-size:14px;min-height:1em;margin:0}
+.perks{align-self:stretch;display:flex;flex-direction:column;gap:10px;text-align:left;list-style:none;padding:0;margin:0}
+.perks li{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.4;padding:14px 16px;border-radius:20px;background:rgba(255,240,232,.05);border:1px solid rgba(255,230,220,.12)}
+.perks svg{flex:none}
+.count{font-size:14px;color:rgba(255,243,234,.75)}
+.count b{color:#FFF3EA}
+.done{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.done .big{font-size:24px;font-weight:800}
+.done .num{font-family:'Pinyon Script',cursive;font-size:64px;line-height:1;color:#FFF3EA;text-shadow:0 0 18px #FF8FAB,0 0 40px #FF3B6B}
+.links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.links a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;border:1px solid rgba(255,230,220,.3);color:#FFF3EA;text-decoration:none;font-weight:700;font-size:14px}
+.foot{font-size:12px;color:rgba(255,243,234,.55)}
+.foot a{color:inherit}
+.timer{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0}
+.tl{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#F4C9D4;text-shadow:0 0 10px rgba(255,143,171,.7)}
+.tg{display:flex;align-items:flex-start;justify-content:center;gap:6px;width:100%}
+.tu{flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 10px;border-radius:20px;background:rgba(30,2,8,.45);border:1px solid rgba(255,170,195,.55);box-shadow:0 0 18px rgba(255,90,130,.35),inset 0 0 18px rgba(255,90,130,.18)}
+.tn{font-size:clamp(34px,11vw,48px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#FFF3EA;text-shadow:0 0 6px #fff,0 0 16px #FF8FAB,0 0 34px #FF3B6B;display:inline-block}
+.tn.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:translateY(-6px) scale(1.08);opacity:.4;text-shadow:0 0 10px #fff,0 0 28px #FF8FAB,0 0 60px #FF3B6B}100%{transform:none;opacity:1}}
+.tk{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,243,234,.7)}
+.tc{font-size:34px;font-weight:800;color:#FF8FAB;text-shadow:0 0 12px #FF3B6B;margin-top:14px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.tu.sec{border-color:#F4C9D4;box-shadow:0 0 26px rgba(255,90,130,.55),inset 0 0 22px rgba(255,90,130,.25)}
+@media (prefers-reduced-motion:reduce){.tn.pop,.tc{animation:none}}
+.get{align-self:stretch;display:flex;flex-direction:column;gap:10px}
+.gh{font-size:17px;font-weight:800;color:#FFF3EA}
+.perks li{padding:12px 14px}
+.perks b{color:#FFF3EA}
+.perks .soon{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#FFD59E;color:#5C0E1C;margin-left:4px;white-space:nowrap}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:#FFF3EA;box-shadow:0 0 10px #FF8FAB;opacity:.0;animation:tw 4s ease-in-out infinite;pointer-events:none}
+@keyframes tw{50%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.pola,.spark{animation:none}.spark{opacity:.5}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="logo" href="/">Polara<sup>✦</sup></a><span class="pill">Dec 31</span></div>
+  <p class="neon" aria-hidden="true">Born to win</p>
+  <svg class="pola" viewBox="-10 -14 140 144" aria-hidden="true"><path d="M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z" fill="#FFF3EA"/><circle cx="43" cy="68" r="5.5" fill="#FF8FAB" opacity=".75"/><circle cx="77" cy="68" r="5.5" fill="#FF8FAB" opacity=".75"/><path d="M45 58q5-6 10 0M65 58q5-6 10 0" fill="none" stroke="#5C0E1C" stroke-width="3" stroke-linecap="round"/><path d="M54 68q6 6 12 0" fill="none" stroke="#5C0E1C" stroke-width="3" stroke-linecap="round"/><path d="M38 26L42 4L52 16L60 0L68 16L78 4L82 26Z" fill="#FFD59E" stroke="#E0A84E" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="18" r="3" fill="#FF3B6B"/><circle cx="47" cy="21" r="2" fill="#9ED8FF"/><circle cx="73" cy="21" r="2" fill="#D6B4FF"/></svg>
+  <h1>Your <em>2027</em> starts here</h1>
+  <div class="timer" role="timer" aria-label="Countdown to December 31">
+    <div class="tl" id="tl">Polara opens in</div>
+    <div class="tg">
+      <div class="tu"><span class="tn" id="td">00</span><span class="tk">days</span></div><span class="tc" aria-hidden="true">:</span>
+      <div class="tu"><span class="tn" id="th">00</span><span class="tk">hours</span></div><span class="tc" aria-hidden="true">:</span>
+      <div class="tu"><span class="tn" id="tm">00</span><span class="tk">min</span></div><span class="tc" aria-hidden="true">:</span>
+      <div class="tu sec"><span class="tn" id="ts">00</span><span class="tk">sec</span></div>
+    </div>
+  </div>
+
+  <div class="get">
+    <div class="gh">Join the waitlist and you get first</div>
+    <ul class="perks">
+      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#F4C9D4"/></svg><span><b>Early access</b>: you get in before everyone else</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#FFD59E"/></svg><span><b>Founding member price</b>: €49 once for the planner forever plus a full year of Pro <span class="soon">first 200 only</span></span></li>
+      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#D6B4FF"/></svg><span><b>Every AI coach</b>: sleep, money, focus, languages, glow-up</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#9ED8FF"/></svg><span><b>No ChatGPT or Claude subscription</b> needed</span></li>
+    </ul>
+  </div>
+  <p class="sub">Polara is the planner I built for the year I want: just say your day, and Pola turns it into a plan that glows.</p>
+
+  <div class="card">
+    <form id="f" novalidate>
+      <label class="f" for="email">Your email</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
+      <label class="f" for="ig">Instagram (optional)</label>
+      <input id="ig" type="text" autocomplete="off" autocapitalize="off" placeholder="@yourname">
+      <label class="chk"><input id="ok" type="checkbox" required><span>Email me when Polara opens and about the founding member offer. You can unsubscribe at any time. <a href="/privacy">Privacy</a></span></label>
+      <p class="err" id="err" role="alert"></p>
+      <button id="btn" type="submit">Join the 2027 waitlist</button>
+    </form>
+    <div class="done" id="done" aria-live="polite">
+      <div class="num" id="pos">#1</div>
+      <div class="big">You are on the list</div>
+      <p class="sub">On December 31 you get early access and the founding member price first. Pola will glow for you.</p>
+      <div class="links"><a href="/app">Try the planner now</a><a href="https://instagram.com/thepolarastudio" target="_blank" rel="noopener">@thepolarastudio</a></div>
+    </div>
+  </div>
+
+  <p class="count" id="count" hidden></p>
+
+
+  <p class="foot">Polara Studio · <a href="/">thepolarastudio</a></p>
+</div>
+<script>
+(function(){
+  for(let i=0;i<14;i++){const s=document.createElement('i');s.className='spark';s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';s.style.animationDelay=(Math.random()*4)+'s';document.body.appendChild(s);}
+  const end=Date.parse('2026-12-31T00:00:00+01:00'),E={d:document.getElementById('td'),h:document.getElementById('th'),m:document.getElementById('tm'),s:document.getElementById('ts')};
+  const set=(el,v)=>{v=String(v).padStart(2,'0');if(el.textContent!==v){el.textContent=v;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}};
+  const tick=()=>{const ms=Math.max(0,end-Date.now());if(!ms){document.getElementById('tl').textContent='Polara is open';}set(E.d,Math.floor(ms/864e5));set(E.h,Math.floor(ms/36e5)%24);set(E.m,Math.floor(ms/6e4)%60);set(E.s,Math.floor(ms/1e3)%60);};tick();setInterval(tick,1000);
+  const q=new URLSearchParams(location.search),src=(q.get('src')||q.get('utm_source')||(document.referrer.includes('instagram')?'instagram':'direct')).slice(0,40);
+  const countEl=document.getElementById('count');
+  fetch('/api/waitlist').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count>=20){countEl.innerHTML='<b>'+d.count+'</b> people are already on the list';countEl.hidden=false;}}).catch(()=>{});
+  const f=document.getElementById('f'),err=document.getElementById('err'),btn=document.getElementById('btn');
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();err.textContent='';
+    const email=document.getElementById('email').value.trim(),ig=document.getElementById('ig').value.trim(),ok=document.getElementById('ok').checked;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.textContent='Please check your email address.';document.getElementById('email').focus();return;}
+    if(!ok){err.textContent='Please tick the box so we can email you when Polara opens.';return;}
+    btn.disabled=true;btn.textContent='Adding you…';
+    try{
+      const r=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,ig,src,consent:true})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(d.error||'x');
+      document.getElementById('pos').textContent='#'+(d.position||1);
+      f.style.display='none';document.getElementById('done').style.display='flex';
+    }catch(e2){err.textContent='Something went wrong. Please try again in a minute.';btn.disabled=false;btn.textContent='Join the 2027 waitlist';}
+  });
+})();
+</script>
+</body>
+</html>
