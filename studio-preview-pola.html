@@ -870,7 +870,7 @@ function closeDlg() { $('#dlg').classList.remove('open'); ui.clearArm = false; }
 function openSettings() {
   const s = S.settings;
   openDlg(`<div class="between"><h2 id="dlgT">Settings</h2><button type="button" class="x" data-act="closeDlg" aria-label="Close">×</button></div>
-  ${ui.web && ui.email ? `<div class="tip" style="display:flex;flex-direction:column;gap:8px;background:rgba(255,240,232,.06);border:1px solid var(--line)"><span>Signed in as <b>${esc(ui.email)}</b></span><span class="mut">Plan: <b style="color:var(--ink)">${TIERS[S.plan || 'free'].name}</b>${ui.acc && ui.acc.founding ? ' · Founding member ✦' : ''}</span><div class="row">${ui.acc && ui.acc.has_billing ? '<button type="button" class="chip" data-act="portal">Manage subscription & receipts</button>' : ''}<button type="button" class="chip" data-act="signOut">Sign out</button></div></div>` : ''}
+  ${ui.web && ui.email ? `<div class="tip" style="display:flex;flex-direction:column;gap:8px;background:rgba(255,240,232,.06);border:1px solid var(--line)"><span>Signed in as <b>${esc(ui.email)}</b></span><span class="mut">Plan: <b style="color:var(--ink)">${TIERS[S.plan || 'free'].name}</b>${ui.acc && ui.acc.founding ? ' · Founding member ✦' : ''}</span><div class="row">${ui.acc && ui.acc.has_billing ? '<button type="button" class="chip" data-act="portal">Manage subscription & receipts</button>' : ''}<a class="chip" href="/install" style="text-decoration:none;display:inline-flex;align-items:center">Add to Home Screen</a><button type="button" class="chip" data-act="signOut">Sign out</button></div></div>` : ''}
   <label>Name in the greeting<input class="in" name="name" value="${esc(s.name)}" placeholder="${ui.acct ? 'Empty uses your account name: ' + esc(ui.acct) : 'Your name'}"></label>
   <label>Water goal (glasses of 250 ml, minimum 8)<input class="in" name="waterGoal" type="number" min="8" max="20" value="${goalG()}"></label>
   <label>Sleep goal (hours)<input class="in" name="sleepGoal" type="number" min="5" max="11" step="0.5" value="${s.sleepGoal || 8}"></label>
@@ -1240,8 +1240,21 @@ async function afterSignIn(user) {
   } else if (q.get('buy')) { const k = q.get('buy'); history.replaceState(null, '', PATH); webBuy(k); }
   else if (q.get('canceled')) { history.replaceState(null, '', PATH); toast('No payment was made.'); }
 }
+
+function installHint() {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let seen = false; try { seen = localStorage.getItem('polara.installHint') === '1'; } catch (e) {}
+  if (standalone || seen || !/iphone|ipad|android/i.test(navigator.userAgent)) return;
+  const b = document.createElement('div');
+  b.setAttribute('role', 'status');
+  b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:150;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:20px;background:rgba(58,6,18,.96);border:1px solid var(--blush);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 20px rgba(255,143,171,.3);font-size:14px';
+  b.innerHTML = '<span style="flex:1">Add Polara to your Home Screen for the app feel ✦</span><a class="btn" href="/install" style="min-height:38px;padding:0 14px;font-size:13px;text-decoration:none;display:flex;align-items:center">How</a><button class="x" aria-label="Close" style="min-width:34px;min-height:34px">×</button>';
+  b.querySelector('button').onclick = () => { b.remove(); try { localStorage.setItem('polara.installHint', '1'); } catch (e) {} };
+  document.body.appendChild(b);
+}
 async function webMode() {
   ui.web = true;
+  setTimeout(installHint, 2500);
   dl = { save: async ({ filename, data }) => {
     const blob = data instanceof Blob ? data : new Blob([data], { type: 'text/calendar' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
