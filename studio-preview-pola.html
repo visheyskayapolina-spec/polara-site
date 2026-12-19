@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Polara planner</title>
 <meta name="claude:search" content="Polara is a personal daily planner web app with a burgundy background and a glowing neon Born to win script behind dark glass cards. People plan tasks on a calendar, sync with iPhone Calendar through .ics files, track habits, water, vitamins and sleep in glowing rings, run a focus timer, manage a budget and no-spend days, set goals and collect stars. Similar to Tiimo, Structured or a digital bullet journal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,6 +20,13 @@ h1,h2,h3{margin:0;line-height:1.1}
 </style>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#4A0A15">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Polara">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/preview.webmanifest">
+<style>@media (display-mode: standalone){body{padding-top:env(safe-area-inset-top)}}</style>
 </head>
 <body>
 <style>
@@ -1187,7 +1194,19 @@ function loginScreen(msg) {
     <input class="in" id="loginE" type="email" inputmode="email" autocomplete="email" required placeholder="you@email.com" aria-label="Your email">
     <button class="btn" type="submit" id="loginB">Send me a sign-in link</button>
     <p id="loginM" class="mut" role="status" style="margin:0;min-height:1.2em">${msg || ''}</p>
+    <div id="loginC" hidden style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px">
+      <span class="mut" style="font-size:14px">Using Polara from your Home Screen? Type the 6-digit code from the same email here.</span>
+      <div class="row" style="gap:8px"><input class="in" id="loginK" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="Code from the email" style="flex:1;text-align:center;letter-spacing:.3em;font-weight:700"><button class="chip" type="button" id="loginV">Sign in</button></div>
+    </div>
   </form>`;
+  const showCode = () => { const c = el.querySelector('#loginC'); c.hidden = false; c.style.display = 'flex'; };
+  el.querySelector('#loginV').addEventListener('click', async () => {
+    const email = el.querySelector('#loginE').value.trim(), token = el.querySelector('#loginK').value.replace(/\D/g, ''), m = el.querySelector('#loginM');
+    if (!email || token.length < 6) { m.textContent = 'Type your email and the code from the email.'; return; }
+    const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+    if (error) { m.textContent = 'That code did not work. Check it or send a new email.'; return; }
+    if (data && data.user) afterSignIn(data.user);
+  });
   el.querySelector('#loginF').addEventListener('submit', async e => {
     e.preventDefault();
     const email = el.querySelector('#loginE').value.trim(), m = el.querySelector('#loginM'), b = el.querySelector('#loginB');
@@ -1196,6 +1215,7 @@ function loginScreen(msg) {
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + PATH + location.search } });
     b.disabled = false; b.textContent = 'Send me a sign-in link';
     m.innerHTML = error ? 'Could not send the link: ' + esc(error.message) : '<b style="color:var(--ink)">Check your inbox ✦</b> Open the link from ' + esc(email) + ' on this device.';
+    if (!error) showCode();
   });
 }
 async function afterSignIn(user) {
