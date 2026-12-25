@@ -20,10 +20,12 @@ export default async function handler(req, res) {
       const admin = process.env.WAITLIST_ADMIN_KEY;
       if (admin && req.query.key === admin) {
         const emails = await redis(['ZRANGE', 'waitlist', 0, -1]);
+        const flat = (await redis(['HGETALL', 'waitlist:info'])) || [];
+        const info = {};
+        for (let j = 0; j + 1 < flat.length; j += 2) info[flat[j]] = flat[j + 1];
         const rows = ['position,email,instagram,source,joined_at'];
         for (let i = 0; i < emails.length; i++) {
-          const raw = await redis(['HGET', 'waitlist:info', emails[i]]);
-          const x = raw ? JSON.parse(raw) : {};
+          let x = {}; try { x = info[emails[i]] ? JSON.parse(info[emails[i]]) : {}; } catch (e) {}
           rows.push([i + 1, emails[i], x.ig || '', x.src || '', x.at || ''].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
         }
         res.setHeader('Content-Type', 'text/csv; charset=utf-8');
