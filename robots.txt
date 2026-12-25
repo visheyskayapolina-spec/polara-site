@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /api/
+Disallow: /studio-preview-pola
+Disallow: /launch-email
+Disallow: /email-template
+
+Sitemap: https://www.thepolarastudio.com/sitemap.xml

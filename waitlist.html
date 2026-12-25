@@ -73,6 +73,14 @@ button[disabled]{opacity:.6}
 @media (prefers-reduced-motion:reduce){.pola,.spark{animation:none}.spark{opacity:.5}}
 </style>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.thepolarastudio.com/waitlist">
+<meta property="og:site_name" content="Polara">
+<meta property="og:image" content="https://www.thepolarastudio.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.thepolarastudio.com/og.jpg">
 </head>
 <body>
 <div class="wrap">
@@ -129,7 +137,7 @@ button[disabled]{opacity:.6}
   for(let i=0;i<14;i++){const s=document.createElement('i');s.className='spark';s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';s.style.animationDelay=(Math.random()*4)+'s';document.body.appendChild(s);}
   const end=Date.parse('2026-12-31T00:00:00+01:00'),E={d:document.getElementById('td'),h:document.getElementById('th'),m:document.getElementById('tm'),s:document.getElementById('ts')};
   const set=(el,v)=>{v=String(v).padStart(2,'0');if(el.textContent!==v){el.textContent=v;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}};
-  const tick=()=>{const ms=Math.max(0,end-Date.now());if(!ms){document.getElementById('tl').textContent='Polara is open';}set(E.d,Math.floor(ms/864e5));set(E.h,Math.floor(ms/36e5)%24);set(E.m,Math.floor(ms/6e4)%60);set(E.s,Math.floor(ms/1e3)%60);};tick();setInterval(tick,1000);
+  const tick=()=>{const ms=Math.max(0,end-Date.now());if(!ms){document.getElementById('tl').textContent='Opening today ✦';}set(E.d,Math.floor(ms/864e5));set(E.h,Math.floor(ms/36e5)%24);set(E.m,Math.floor(ms/6e4)%60);set(E.s,Math.floor(ms/1e3)%60);};tick();setInterval(tick,1000);
   const q=new URLSearchParams(location.search),src=(q.get('src')||q.get('utm_source')||(document.referrer.includes('instagram')?'instagram':'direct')).slice(0,40);
   const countEl=document.getElementById('count');
   fetch('/api/waitlist').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count>=20){countEl.innerHTML='<b>'+d.count+'</b> people are already on the list';countEl.hidden=false;}}).catch(()=>{});

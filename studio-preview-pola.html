@@ -17,6 +17,7 @@ button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--cream);outline-offset:2px}
 h1,h2,h3{margin:0;line-height:1.1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{overflow-x:clip}
 </style>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#4A0A15">
@@ -27,6 +28,16 @@ h1,h2,h3{margin:0;line-height:1.1}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/preview.webmanifest">
 <style>@media (display-mode: standalone){body{padding-top:env(safe-area-inset-top)}}</style>
+<meta property="og:title" content="Polara — the planner that glows with you">
+<meta property="og:description" content="Just say your day. Polara turns it into a plan that glows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.thepolarastudio.com/app">
+<meta property="og:site_name" content="Polara">
+<meta property="og:image" content="https://www.thepolarastudio.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.thepolarastudio.com/og.jpg">
 </head>
 <body>
 <style>
@@ -60,6 +71,66 @@ select.in option{color:#3A0E18}
 .sw .bg{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding-left:18px;font-weight:800;font-size:14px;color:#5C0E1C;background:linear-gradient(90deg,#FF8FAB,#F4C9D4);opacity:0}
 .sw .bg.undo{background:linear-gradient(90deg,rgba(255,240,232,.5),rgba(255,240,232,.25))}
 .sw>.item{position:relative;background:#4F0B1B;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+[data-drag]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.dh{flex:none;width:26px;height:34px;display:flex;align-items:center;justify-content:center;cursor:grab;color:var(--mut);touch-action:none}
+.drop-on{outline:2px solid var(--blush)!important;outline-offset:-2px;box-shadow:0 0 22px rgba(255,143,171,.55)!important;background:rgba(255,143,171,.18)!important}
+#dgGhost{position:fixed;z-index:9;pointer-events:none;opacity:.94;transform:rotate(-2deg) scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 26px rgba(255,143,171,.55);border-radius:16px}
+
+/* ---- Polara glow layer ---- */
+#pfStars{position:fixed;inset:0;pointer-events:none;z-index:0}
+#pfAura{position:fixed;inset:-20%;pointer-events:none;z-index:0;background:radial-gradient(35% 30% at 20% 30%,rgba(255,90,140,.22),transparent 70%),radial-gradient(30% 28% at 85% 70%,rgba(190,150,255,.16),transparent 70%);animation:pfAura 18s ease-in-out infinite alternate}
+@keyframes pfAura{to{transform:translate(4%,-3%) rotate(6deg)}}
+.s{animation:pfNeon 4.5s ease-in-out infinite}
+@keyframes pfNeon{0%,100%{text-shadow:0 0 12px rgba(255,122,152,.65)}50%{text-shadow:0 0 6px #fff,0 0 18px rgba(255,170,195,.95),0 0 40px rgba(255,59,107,.7)}}
+#neon p{animation:pfFlick 7s linear infinite}
+@keyframes pfFlick{0%,100%{opacity:1}3%{opacity:.55}4%{opacity:1}6%{opacity:.7}7%{opacity:1}60%{opacity:.85}62%{opacity:1}}
+.btn{position:relative;overflow:hidden;animation:pfBtn 3.4s ease-in-out infinite}
+.btn::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-20deg);animation:pfSheen 4s ease-in-out infinite;pointer-events:none}
+@keyframes pfSheen{0%,62%{left:-60%}100%{left:140%}}
+@keyframes pfBtn{0%,100%{box-shadow:0 0 18px rgba(255,150,180,.35)}50%{box-shadow:0 0 34px rgba(255,150,180,.8),0 0 70px rgba(255,59,107,.3)}}
+.card{position:relative}
+.card::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--pfA,0deg),transparent 0 70%,rgba(255,190,210,.75) 80%,rgba(214,180,255,.6) 88%,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;animation:pfSpin 9s linear infinite}
+@property --pfA{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes pfSpin{to{--pfA:360deg}}
+.card:hover{border-color:rgba(255,200,215,.45);box-shadow:inset 0 1px 0 rgba(255,235,228,.25),0 22px 44px rgba(20,0,6,.35),0 0 36px rgba(255,120,160,.25)}
+.tick.on{box-shadow:0 0 14px rgba(255,170,195,.9)}
+.pfBurst{position:fixed;pointer-events:none;z-index:99;width:10px;height:10px}
+@media (prefers-reduced-motion:reduce){.s,#neon p,.btn,.btn::after,.card::before,#pfAura{animation:none!important}}
+
+.tt{flex:1;min-width:0;display:flex;align-items:center;gap:12px}.tm{flex:none;width:48px;font-size:13px;font-weight:600;color:var(--mut)}.tkn{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.wx{flex-wrap:wrap}
+@media (max-width:600px){
+ .tt{flex-direction:column;align-items:flex-start;gap:1px}.tm{width:auto;font-size:11px;letter-spacing:.02em}
+ .item .dh{width:16px}.item{gap:8px!important}.item .tag{font-size:10px;padding:2px 7px}
+ .wx>span[style*="flex:1"]{flex:1 1 60%!important;min-width:60%}
+ .slot>.hl{width:38px;font-size:11px}
+}
+.wxf{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:24px;border:1px solid rgba(255,230,220,.24);box-shadow:inset 0 1px 0 rgba(255,240,232,.18),0 0 28px rgba(255,90,130,.18);max-width:620px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.wxq{flex:0 1 260px;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding-left:16px;border-left:1px solid rgba(255,230,220,.16)}
+.wfx-pola{transform-box:fill-box;transform-origin:50% 90%;animation:wfxPola 3.2s ease-in-out infinite}@keyframes wfxPola{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-3px)}}
+.wxhs{display:flex;gap:6px;flex-wrap:wrap}.wxh{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 9px;border-radius:14px;background:rgba(255,240,232,.05);border:1px solid rgba(255,230,220,.1);font-size:11px;color:var(--mut)}.wxh b{color:var(--ink);font-size:12px}
+.wfx-sun{transform-box:fill-box;transform-origin:center;animation:wfxSpin 14s linear infinite}@keyframes wfxSpin{to{transform:rotate(360deg)}}
+.wfx-cloud{animation:wfxDrift 5s ease-in-out infinite alternate}@keyframes wfxDrift{to{transform:translateX(4px)}}
+.wfx-drop{animation:wfxDrop 1.4s ease-in infinite}@keyframes wfxDrop{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(8px);opacity:0}}
+.wfx-bolt{animation:wfxBolt 2.4s steps(1) infinite}@keyframes wfxBolt{0%,80%,100%{opacity:1}84%,92%{opacity:.2}}
+@media (max-width:600px){.wxf{gap:10px;padding:14px;align-items:flex-start;flex-wrap:wrap}.wxq{flex:1 1 100%;padding-left:0;border-left:0;border-top:1px solid rgba(255,230,220,.16);padding-top:12px;flex-direction:row-reverse;align-items:center}.wxf>svg{width:46px;height:46px}.wxh:nth-child(5){display:none}.wxh{padding:5px 7px}}
+@media (prefers-reduced-motion:reduce){.wfx-sun,.wfx-cloud,.wfx-drop,.wfx-bolt,.wfx-pola{animation:none}}
+.wd-wave{animation:wdw 3.2s linear infinite}.wd-wave2{animation:wdw 5s linear infinite reverse}
+.wd-ice{animation:wdi 3s ease-in-out infinite}@keyframes wdi{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(1.6px) rotate(2deg)}}
+.wd-bob{animation:wdBob 3s ease-in-out infinite;transform-origin:60px 116px}@keyframes wdBob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+.wd-sad{transform-origin:60px 116px;transform:rotate(-10deg) translateY(4px);animation:wdSad 4s ease-in-out infinite}@keyframes wdSad{0%,100%{transform:rotate(-10deg) translateY(4px)}50%{transform:rotate(-13deg) translateY(6px)}}
+.wd-joy{transform-origin:60px 116px;animation:wdJoy 1.1s cubic-bezier(.3,1.6,.6,1) infinite}@keyframes wdJoy{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}40%{transform:translateY(-16px) rotate(6deg) scale(1.08)}}
+.wd-heart{animation:wdHeart 2s ease-out infinite}@keyframes wdHeart{0%{transform:translateY(6px);opacity:0}30%{opacity:1}100%{transform:translateY(-18px);opacity:0}}
+.wd-tear{animation:wdTear 2.6s ease-in infinite}@keyframes wdTear{0%,30%{transform:translateY(0);opacity:0}45%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+@keyframes wdw{from{transform:translateX(-100px)}to{transform:translateX(0)}}
+.wd-bub{animation:wdb 3.4s ease-in infinite}@keyframes wdb{0%{transform:translateY(40px);opacity:0}20%{opacity:.7}100%{transform:translateY(-10px);opacity:0}}
+.wd-spark{transform-box:fill-box;transform-origin:center;animation:wds 1.8s ease-in-out infinite}@keyframes wds{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+@media (prefers-reduced-motion:reduce){.wd-wave,.wd-wave2,.wd-bub,.wd-spark,.wd-ice,.wd-bob,.wd-joy,.wd-heart,.wd-tear{animation:none}}
+.slot{display:flex;gap:10px;align-items:stretch;border-radius:14px;padding:4px 6px;min-height:40px;border:1px dashed transparent;transition:background .15s}
+.slot>.hl{flex:none;width:46px;padding-top:9px;font-size:12px;font-weight:700;color:var(--mut)}
+.slot>.sl{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.dragging .slot{border-color:rgba(255,230,220,.14)}
+.wx{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,rgba(158,216,255,.14),rgba(255,143,171,.12));border:1px solid var(--line)}
 .sw>.item.snap{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .x{width:36px;height:36px;border-radius:50%;color:var(--mut);font-size:18px;flex:none}
 .x:hover{background:rgba(255,240,232,.12);color:var(--ink)}
@@ -85,6 +156,7 @@ select.in option{color:#3A0E18}
 .rbar{transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
+<div id="pfAura" aria-hidden="true"></div><canvas id="pfStars" aria-hidden="true"></canvas>
 <div id="neon" aria-hidden="true"><p>Born to win</p></div>
 
 <div class="wrap">
@@ -103,7 +175,7 @@ nav button.on{color:var(--ink);background:rgba(255,240,232,.14);border-color:var
 #capIn{flex:1;min-height:44px;border:0;background:transparent;outline:none;font-size:16px}
 #capIn::placeholder{color:var(--mut)}
 #mic.live{background:var(--rose);color:var(--wine)}
-#capMsg{min-height:20px}
+#capMsg{min-height:20px}#capMsg:empty{display:none}
 .ti{display:none}
 .replay{cursor:pointer;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .replay:hover{transform:scale(1.04)}
@@ -139,7 +211,7 @@ nav button.on .ti{filter:drop-shadow(0 0 6px #FF7A98)}
 }
 </style>
 <header class="card">
-<span class="logo">Polara<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="filter:drop-shadow(0 0 4px #FF7A98)"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#FFF3EA"/></svg></span>
+<a class="logo" href="/" aria-label="Polara home" style="text-decoration:none;color:inherit">Polara<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="filter:drop-shadow(0 0 4px #FF7A98)"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#FFF3EA"/></svg></a>
 <nav id="tabs" aria-label="Sections"></nav>
 <button class="chip" data-act="soft" id="softBtn" aria-pressed="false"><span class="knob" id="softKnob"></span>Soft day</button>
 <button class="chip" data-act="settings" aria-label="Settings" style="width:44px;padding:0">
@@ -150,6 +222,7 @@ nav button.on .ti{filter:drop-shadow(0 0 6px #FF7A98)}
 <div>
 <h1 id="greet">Good evening.</h1>
 <div class="mut" id="dateLine" style="font-size:15px;margin-top:6px"></div>
+<div id="wxTop" style="margin-top:12px"></div>
 </div>
 <form id="cap" class="card" data-form="capture">
 <label for="capIn" class="sr">Tell Polara about your day</label>
@@ -294,8 +367,20 @@ function checkMoments(celebrate) {
   S.goals.forEach(g => { if (S.goalsDone[g.id]) return; if (g.done || (g.ms.length && g.ms.every(m => m.done))) { S.goalsDone[g.id] = t; S.medals.push({ k: 'goal', d: t, title: g.title }); if (celebrate) ui.celeQ.push({ type: 'goal', k: 'goal', name: 'Goal achieved', desc: '“' + g.title + '” is done. You said you would, and you did.' }); } });
   if (celebrate && ui.celeQ.length && !$('#cele').classList.contains('open')) showCele();
 }
+let medalN = 0;
 function medalSvg(color, size) {
-  return `<svg viewBox="0 0 40 52" width="${size}" height="${size * 1.3}" aria-hidden="true"><path d="M10 0h8l4 14h-8z" fill="${color}" opacity=".75"/><path d="M30 0h-8l-4 14h8z" fill="${color}" opacity=".55"/><circle cx="20" cy="32" r="17" fill="${color}"/><circle cx="20" cy="32" r="12.5" fill="none" stroke="#5C0E1C" stroke-opacity=".35" stroke-width="1.5"/><path d="${STAR}" transform="translate(13 25) scale(1.17)" fill="#5C0E1C"/></svg>`;
+  const id = 'md' + (++medalN);
+  return `<svg viewBox="0 0 40 52" width="${size}" height="${size * 1.3}" aria-hidden="true" style="overflow:visible;filter:drop-shadow(0 0 ${Math.max(3, size / 9)}px ${color}aa)">
+    <defs><linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".95"/><stop offset="1" stop-color="${color}" stop-opacity=".35"/></linearGradient>
+    <radialGradient id="${id}d" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#7A1630"/><stop offset=".7" stop-color="#3E0717"/><stop offset="1" stop-color="#22030B"/></radialGradient></defs>
+    <path d="M12 1h6l3.6 13h-6z" fill="url(#${id}r)"/><path d="M28 1h-6l-3.6 13h6z" fill="url(#${id}r)" opacity=".75"/>
+    <path d="M12 1h6M22 1h6" stroke="#FFF3EA" stroke-width=".8" opacity=".7"/>
+    <circle cx="20" cy="32" r="16.5" fill="url(#${id}d)" stroke="${color}" stroke-width="2"/>
+    <circle cx="20" cy="32" r="12.8" fill="none" stroke="${color}" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="1.2 2.2"/>
+    <path d="M9.5 24.5a12.5 12.5 0 0 1 6-5" stroke="#FFF3EA" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".55"/>
+    <path d="${STAR}" transform="translate(13.4 25.4) scale(1.1)" fill="#FFF3EA" style="filter:drop-shadow(0 0 2px ${color})"/>
+    <path d="M33 18l.7 1.9 1.9.7-1.9.7L33 23.2l-.7-1.9-1.9-.7 1.9-.7Z" fill="#FFF3EA" opacity=".9"/>
+  </svg>`;
 }
 function showCele() {
   const n = ui.celeQ.shift(); if (!n) return;
@@ -335,9 +420,8 @@ function polaOrbit(P) {
 
 /* ---------- pieces ---------- */
 function taskRow(t) {
-  return `<div class="sw"><div class="bg ${t.done ? 'undo' : ''}" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="#5C0E1C" stroke-width="2"><path d="M2 6.5l2.5 2.5 5.5-6"/></svg>${t.done ? 'Not done' : 'Done, nice'}</div><div class="item" data-sid="${t.id}"><button class="tick ${t.done ? 'on' : ''}" data-act="tTog" data-id="${t.id}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}">${t.done ? TICK : ''}</button>
-    <span style="width:48px;font-size:13px;font-weight:600;color:var(--mut)">${esc(t.time || '—')}</span>
-    <span style="flex:1;font-weight:600" class="${t.done ? 'done' : ''}">${esc(t.title)}</span>
+  return `<div class="sw"><div class="bg ${t.done ? 'undo' : ''}" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="#5C0E1C" stroke-width="2"><path d="M2 6.5l2.5 2.5 5.5-6"/></svg>${t.done ? 'Not done' : 'Done, nice'}</div><div class="item" data-sid="${t.id}" data-drag="${t.id}"><span class="dh" aria-hidden="true" title="Hold and drag to move"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span><button class="tick ${t.done ? 'on' : ''}" data-act="tTog" data-id="${t.id}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}">${t.done ? TICK : ''}</button>
+    <span class="tt"><span class="tm">${esc(t.time || '—')}</span><span class="tkn ${t.done ? 'done' : ''}">${esc(t.title)}</span></span>
     ${t.tag ? `<span class="tag" style="background:${TAGS[t.tag] || '#EBC2CC'}">${esc(t.tag)}</span>` : ''}
     <button class="x" data-act="tDel" data-id="${t.id}" aria-label="Delete ${esc(t.title)}">×</button></div></div>`;
 }
@@ -366,12 +450,12 @@ function vToday() {
     <div class="between"><h2>${isToday ? 'Today’s <span class="s">plan</span>' : esc(fmtD(d))}</h2><span class="mut">${all.filter(x => x.done).length} of ${all.length} done</span></div>
     <div class="weekstrip" style="display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr)) 44px;gap:6px;text-align:center">
       <button class="chip" data-act="wk" data-v="-7" aria-label="Previous week" style="padding:0">‹</button>
-      ${week.map(w => { const pd = parseD(w), on = w === d, n = tasksOn(w).length; return `<button data-act="day" data-v="${w}" aria-pressed="${on}" style="display:flex;flex-direction:column;align-items:center;padding:7px 0;border-radius:14px;${on ? 'background:var(--cream);color:var(--wine);box-shadow:0 0 16px rgba(255,150,180,.5)' : w === t ? 'background:rgba(255,240,232,.12);border:1px solid var(--line)' : 'background:rgba(255,240,232,.05)'}"><span style="font-size:11px">${DOW[pd.getDay()]}</span><b style="font-size:16px">${pd.getDate()}</b><span style="display:flex;gap:2px;height:6px;margin-top:3px">${[...Array(Math.min(n, 4))].map(() => '<i style="width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.75"></i>').join('')}</span></button>`; }).join('')}
+      ${week.map(w => { const pd = parseD(w), on = w === d, n = tasksOn(w).length; return `<button data-act="day" data-v="${w}" data-dropday="${w}" aria-pressed="${on}" style="display:flex;flex-direction:column;align-items:center;padding:7px 0;border-radius:14px;${on ? 'background:var(--cream);color:var(--wine);box-shadow:0 0 16px rgba(255,150,180,.5)' : w === t ? 'background:rgba(255,240,232,.12);border:1px solid var(--line)' : 'background:rgba(255,240,232,.05)'}"><span style="font-size:11px">${DOW[pd.getDay()]}</span><b style="font-size:16px">${pd.getDate()}</b><span style="display:flex;gap:2px;height:6px;margin-top:3px">${[...Array(Math.min(n, 4))].map(() => '<i style="width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.75"></i>').join('')}</span></button>`; }).join('')}
       <button class="chip" data-act="wk" data-v="7" aria-label="Next week" style="padding:0">›</button>
     </div>
     ${soft && isToday ? `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:rgba(255,143,171,.16);border:1px solid rgba(255,143,171,.45)"><b style="flex:1 1 240px;font-size:14px">Soft day is on. ${resting ? resting + ' task' + (resting > 1 ? 's are' : ' is') + ' resting; ' : ''}only your top 3 show, water goal is 1.5 L and your streak is safe.</b>${resting || ui.showAll ? `<button class="chip" data-act="showAll" style="min-height:36px">${ui.showAll ? 'Show top 3 only' : 'Show all'}</button>` : ''}</div>` : ''}
     <div style="display:flex;flex-direction:column;gap:8px">${list.length ? list.map(taskRow).join('') : `<div class="empty">Nothing planned${isToday ? ' yet. Type or say something above, or add a task below.' : ' for this day.'}</div>`}</div>
-    ${list.length ? '<span class="mut">Tip: swipe a task to the right to finish it.</span>' : ''}
+    ${list.length ? '<span class="mut">Tip: swipe a task to the right to finish it. Hold it to drag it to another day.</span>' : ''}
     ${addTaskForm()}
     ${isToday ? `<div class="row"><button class="chip" data-act="late">${lateOn ? 'Undo “running late”' : 'I’m running 30 min late'}</button><span class="mut">${lateOn ? 'Open tasks with a time moved by 30 minutes.' : 'Say it, and the rest of your day moves.'}</span></div>` : ''}
   </section>
@@ -471,16 +555,87 @@ function vHabits() {
   </section>`;
 }
 
-function waterGlass(w, g, h) {
-  return `<div style="position:relative;height:${h}px;border-radius:22px;overflow:hidden;background:rgba(255,240,232,.06);border:1px solid var(--line)">
-    <div style="position:absolute;left:0;right:0;bottom:0;height:${Math.min(100, w / g * 100)}%;background:linear-gradient(180deg,rgba(158,216,255,.8),rgba(90,130,255,.6));box-shadow:0 0 30px rgba(158,216,255,.6);transition:height .8s cubic-bezier(.2,.8,.2,1)"></div>
-    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:36px;text-shadow:0 0 16px rgba(158,216,255,.9)">${L(w)} L</b><span style="font-size:12px">of ${L(g)} L</span></div></div>`;
+
+/* Pola on the rim of the water glass: sad when empty, happier with every glass */
+function polaMood(p, cls) {
+  const ink = '#5C0E1C', full = p >= 1;
+  let eyes, mouth, extra = '';
+  if (full) {
+    eyes = '<path d="M43 60q6-9 12 0M65 60q6-9 12 0" fill="none" stroke="' + ink + '" stroke-width="3.6" stroke-linecap="round"/>';
+    mouth = '<path d="M49 68q11 17 22 0Z" fill="' + ink + '"/><path d="M54 74q6 5 12 0q-6-3-12 0Z" fill="#FF8FAB"/>';
+    extra = '<path d="M98 22c3-6 11-3 7 3l-7 7-7-7c-4-6 4-9 7-3Z" fill="#FF8FAB" class="wd-heart"/><path d="M16 30c2.4-4.8 8.8-2.4 5.6 2.4L16 38l-5.6-5.6c-3.2-4.8 3.2-7.2 5.6-2.4Z" fill="#FFB2C6" class="wd-heart" style="animation-delay:.8s"/>';
+  } else if (p >= .7) {
+    eyes = '<path d="M45 60q5-7 10 0M65 60q5-7 10 0" fill="none" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round"/>';
+  } else if (p >= .25) {
+    eyes = '<circle cx="50" cy="59" r="3.6" fill="' + ink + '"/><circle cx="70" cy="59" r="3.6" fill="' + ink + '"/><circle cx="51.3" cy="57.7" r="1.2" fill="#fff"/><circle cx="71.3" cy="57.7" r="1.2" fill="#fff"/>';
+  } else {
+    eyes = '<path d="M43 56l10-6M77 56l-10-6" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="61" r="3.4" fill="' + ink + '"/><circle cx="70" cy="61" r="3.4" fill="' + ink + '"/>';
+    if (p < .15) extra = '<path d="M47 66q-3 5 0 7q3-2 0-7Z" fill="#9ED8FF" class="wd-tear"/>';
+  }
+  if (!full) { const k = (-8 + 18 * p).toFixed(1); mouth = '<path d="M51 72q9 ' + k + ' 18 0" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>'; }
+  const bl = (.15 + .65 * p).toFixed(2), br = (3.5 + 3 * p).toFixed(1);
+  return '<svg viewBox="0 0 120 120" width="120" height="120" style="overflow:visible;filter:drop-shadow(0 0 ' + (6 + 14 * p).toFixed(0) + 'px rgba(255,122,152,' + (.35 + .5 * p).toFixed(2) + '))"><g class="' + cls + '"><path d="M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z" fill="#FFF3EA"/><circle cx="41" cy="69" r="' + br + '" fill="#FF8FAB" opacity="' + bl + '"/><circle cx="79" cy="69" r="' + br + '" fill="#FF8FAB" opacity="' + bl + '"/>' + eyes + mouth + extra + '</g></svg>';
+}
+
+/* pretty icons for vitamins and pills, picked from the name */
+function pillIcon(name, on) {
+  const n = String(name).toLowerCase();
+  const k = /\bd\b|d3|sun/.test(n) ? 'sun' : /\bc\b|orange|citrus/.test(n) ? 'citrus' : /omega|fish|oil|krill/.test(n) ? 'drop' : /magnes|mag\b|melaton|sleep|ashwa/.test(n) ? 'moon' : /iron|b12|\bb\b|b-|energy|ferr/.test(n) ? 'bolt' : /zinc|immun|echin/.test(n) ? 'shield' : /probio|gut|fiber|fibre/.test(n) ? 'leaf' : /collag|biotin|hair|skin|nail|hyal/.test(n) ? 'spark' : /iod|folic|folat|prenat/.test(n) ? 'heart' : 'capsule';
+  const col = { sun: '#FFD59E', citrus: '#FFC2A0', drop: '#FFE3A6', moon: '#D6B4FF', bolt: '#FF8FAB', shield: '#9ED8FF', leaf: '#F4C9D4', spark: '#FFB2C6', heart: '#FF8FAB', capsule: '#FFB2C6' }[k];
+  const st = `fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+  const G = {
+    sun: `<circle cx="16" cy="16" r="5" ${st}/>` + [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const r = a * Math.PI / 180; return `<path ${st} d="M${(16 + Math.cos(r) * 8.6).toFixed(1)} ${(16 + Math.sin(r) * 8.6).toFixed(1)}L${(16 + Math.cos(r) * 11).toFixed(1)} ${(16 + Math.sin(r) * 11).toFixed(1)}"/>`; }).join(''),
+    citrus: `<circle cx="16" cy="16" r="9" ${st}/><circle cx="16" cy="16" r="6.2" ${st} opacity=".7"/>` + [0, 60, 120].map(a => { const r = a * Math.PI / 180; return `<path ${st} opacity=".7" d="M${(16 - Math.cos(r) * 6).toFixed(1)} ${(16 - Math.sin(r) * 6).toFixed(1)}L${(16 + Math.cos(r) * 6).toFixed(1)} ${(16 + Math.sin(r) * 6).toFixed(1)}"/>`; }).join(''),
+    drop: `<path ${st} d="M16 6C13 11 10 14 10 18.5a6 6 0 0012 0C22 14 19 11 16 6Z"/><path ${st} opacity=".6" d="M13.4 18.5a2.6 2.6 0 002.6 2.6"/>`,
+    moon: `<path ${st} d="M20 8a8.5 8.5 0 100 16 7 7 0 010-16Z"/><path ${st} d="M23.5 9.5v3M22 11h3"/>`,
+    bolt: `<path ${st} d="M17.5 6L10 17.5h5.4L14 26l8-12h-5.6Z"/>`,
+    shield: `<path ${st} d="M16 6l8 3v6.2c0 5-3.4 8.8-8 10.8-4.6-2-8-5.8-8-10.8V9Z"/><path ${st} d="M12.6 16l2.4 2.4 4.5-4.6"/>`,
+    leaf: `<path ${st} d="M8.5 23.5C8.5 14 14 8.5 24 8.5c0 10-5.5 15.5-15 15.5Z"/><path ${st} opacity=".7" d="M9.5 22.5c4-5 7.5-8 11.5-10.5"/>`,
+    spark: `<path ${st} d="M16 6l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/>`,
+    heart: `<path ${st} d="M16 24.5s-8.5-5-8.5-10.6A4.6 4.6 0 0116 11.2a4.6 4.6 0 018.5 2.7C24.5 19.5 16 24.5 16 24.5Z"/>`,
+    capsule: `<g transform="rotate(-40 16 16)"><rect x="6.5" y="11.8" width="19" height="8.4" rx="4.2" ${st}/><path ${st} d="M16 11.8v8.4"/><path stroke="${col}" stroke-width="1.8" stroke-linecap="round" opacity=".55" d="M9.5 14.6h3"/></g>`
+  }[k];
+  return `<span aria-hidden="true" style="flex:none;width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,${col}${on ? '44' : '26'},rgba(40,4,14,.65) 72%);border:1px solid ${col}${on ? 'cc' : '66'};box-shadow:inset 0 1px 0 rgba(255,240,232,.18),0 0 ${on ? 22 : 10}px ${col}${on ? '99' : '44'}"><svg width="30" height="30" viewBox="0 0 32 32" style="overflow:visible;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 ${on ? 8 : 5}px ${col})">${G}</svg></span>`;
+}
+let dropN = 0;
+function waterGlass(w, g, h, dots = true) {
+  const id = 'gl' + (++dropN), p = Math.max(0, Math.min(1, w / g)), full = p >= 1;
+  const yOf = v => (112 - v * 90), prev = ui.wPrev == null ? p : ui.wPrev; ui.wPrev = p;
+  const sz = h - 70, W = sz * 100 / 132;
+  const IN = 'M21 14L79 14L72.5 110Q72 113 69 113L31 113Q28 113 27.5 110Z';
+  return `<div style="display:flex;flex-direction:column;align-items:center">
+    <svg viewBox="0 0 100 132" width="${W}" height="${sz}" role="img" aria-label="${L(w)} of ${L(g)} litres" style="overflow:visible;filter:drop-shadow(0 0 ${full ? 22 : 12}px rgba(167,196,255,${full ? .7 : .3}))">
+      <defs>
+        <clipPath id="${id}c"><path d="${IN}"/></clipPath>
+        <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9F5FF"/><stop offset=".45" stop-color="#AFC8FF"/><stop offset="1" stop-color="#C6A0FF"/></linearGradient>
+        <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(255,255,255,.28)"/><stop offset=".35" stop-color="rgba(255,255,255,.04)"/><stop offset=".8" stop-color="rgba(255,255,255,.02)"/><stop offset="1" stop-color="rgba(255,255,255,.18)"/></linearGradient>
+      </defs>
+      <ellipse cx="50" cy="124" rx="30" ry="3.5" fill="rgba(0,0,0,.28)"/>
+      <path d="M17 10L83 10L75.5 113Q74.6 120 68 120L32 120Q25.4 120 24.5 113Z" fill="rgba(255,240,232,.06)"/>
+      <g clip-path="url(#${id}c)"><g class="wd-lvl" data-to="${yOf(p).toFixed(1)}" style="transform:translateY(${yOf(prev).toFixed(1)}px);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)">
+        <g class="wd-wave2"><path d="M0 0q12.5-4 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V140H0Z" fill="#BFD2FF" opacity=".45" transform="translate(0 -1.5)"/></g>
+        <g class="wd-wave"><path d="M0 0q12.5-4 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0V140H0Z" fill="url(#${id}w)"/></g>
+        ${p > 0.06 ? `<g class="wd-ice"><rect x="34" y="-1" width="13" height="12" rx="3" fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.9)" stroke-width=".7" transform="rotate(-14 40 5)"/><rect x="51" y="0" width="11" height="10" rx="2.6" fill="rgba(255,255,255,.45)" stroke="rgba(255,255,255,.85)" stroke-width=".7" transform="rotate(18 56 5)"/></g>` : ''}
+        ${p > 0.12 ? [36, 50, 63].map((x, i) => `<circle class="wd-bub" cx="${x}" cy="${26 + i * 7}" r="${.9 + (i % 2) * .6}" fill="#fff" opacity=".6" style="animation-delay:${i * .9}s"/>`).join('') : ''}
+      </g></g>
+      <path d="M17 10L83 10L75.5 113Q74.6 120 68 120L32 120Q25.4 120 24.5 113Z" fill="url(#${id}g)" stroke="rgba(255,240,232,${full ? .7 : .45})" stroke-width=".9"/>
+      <path d="M27.5 110Q28 113 31 113L69 113Q72 113 72.5 110" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".8"/>
+      <ellipse cx="50" cy="10" rx="33" ry="2.6" fill="none" stroke="rgba(255,255,255,.65)" stroke-width=".9"/>
+      <path d="M24 20L29.5 100" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".42"/>
+      <path d="M31 20L32.5 40" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>
+      <g transform="translate(56 -38) rotate(12 25 25) scale(.42)">${polaMood(p, full ? 'wd-joy' : p < .25 ? 'wd-sad' : 'wd-bob')}</g>
+      ${full ? `<path d="M10 40l1.3 3.7 3.7 1.3-3.7 1.3L10 50l-1.3-3.7L5 45l3.7-1.3Z" fill="#FFF3EA" class="wd-spark"/><path d="M92 60l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1Z" fill="#FFF3EA" class="wd-spark" style="animation-delay:.7s"/>` : ''}
+    </svg>
+    <b style="font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:8px;text-shadow:0 0 18px rgba(158,216,255,.7)">${L(w)} L</b>
+    <span class="s" style="font-size:28px;margin-top:-2px">${full ? 'goal reached' : 'of ' + L(g) + ' L'}</span>
+    ${dots ? `<span style="display:flex;gap:7px;margin-top:10px" aria-hidden="true">${[...Array(Math.min(g, 12))].map((_, i) => `<i style="width:8px;height:8px;border-radius:8px;${i < w ? 'background:#BFE3FF;box-shadow:0 0 8px #9ED8FF' : 'background:rgba(255,240,232,.15)'}"></i>`).join('')}</span>` : ''}
+  </div>`;
 }
 function vWaterSmall() {
   const t = today(), w = waterOn(t), g = goalFor(t);
   return `<section class="card" style="display:flex;flex-direction:column;gap:12px">
     <div class="between"><h2>Water <span class="s">today</span></h2><span class="mut">Min ${L(g)} L today</span></div>
-    ${waterGlass(w, g, 140)}
+    <div style="display:flex;justify-content:center"><div style="padding-top:34px">${waterGlass(w, g, 230)}</div></div>
     <div class="row"><button class="chip" data-act="water" data-v="-1" aria-label="Remove one glass" style="width:44px;padding:0;font-size:20px">−</button><button class="chip" data-act="water" data-v="1" style="flex:1">+ 1 glass (250 ml)</button></div>
   </section>`;
 }
@@ -651,18 +806,19 @@ function vPlanner() {
     <div style="overflow-x:auto"><div class="cal-wrap" style="min-width:640px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
       ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x => `<span class="mut" style="text-align:center">${x}</span>`).join('')}
       ${'<span></span>'.repeat(lead)}
-      ${[...Array(dim)].map((_, i) => { const d = y + '-' + pad(m) + '-' + pad(i + 1), list = tasksOn(d), on = d === sel; return `<button data-act="day" data-v="${d}" aria-pressed="${on}" aria-label="${fmtD(d)}, ${list.length} tasks" class="cal-cell" style="min-height:104px;padding:8px;border-radius:16px;text-align:left;display:flex;flex-direction:column;gap:3px;${on ? 'background:rgba(255,240,232,.16);border:1px solid var(--blush);box-shadow:0 0 18px rgba(255,143,171,.35)' : 'background:rgba(255,240,232,.05);border:1px solid rgba(255,230,220,.12)'}">
+      ${[...Array(dim)].map((_, i) => { const d = y + '-' + pad(m) + '-' + pad(i + 1), list = tasksOn(d), on = d === sel; const wd = wxDay(d); return `<button data-act="day" data-v="${d}" data-dropday="${d}" aria-pressed="${on}" aria-label="${fmtD(d)}, ${list.length} tasks" class="cal-cell" style="position:relative;min-height:104px;padding:8px;border-radius:16px;text-align:left;display:flex;flex-direction:column;gap:3px;${on ? 'background:rgba(255,240,232,.16);border:1px solid var(--blush);box-shadow:0 0 18px rgba(255,143,171,.35)' : 'background:rgba(255,240,232,.05);border:1px solid rgba(255,230,220,.12)'}">
         <b style="font-size:14px;${d === t ? 'color:var(--wine);background:var(--cream);border-radius:999px;padding:0 8px;align-self:flex-start;box-shadow:0 0 12px rgba(255,150,180,.6)' : ''}">${i + 1}</b>
+        ${wd ? `<span title="${wd.label}" style="display:flex;align-items:center;gap:2px;font-size:10px;font-weight:700;opacity:.9;white-space:nowrap">${wxIcon(wd.kind, 13)}${Math.round(wd.max)}°</span>` : ''}
         <span class="cal-dots">${list.slice(0, 4).map(x => `<i style="width:5px;height:5px;border-radius:50%;background:${TAGS[x.tag] || '#FF8FAB'};opacity:${x.done ? .45 : 1}"></i>`).join('')}</span>
-        ${list.slice(0, 3).map(x => `<span class="cal-t" style="font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;${x.done ? 'text-decoration:line-through;opacity:.6' : ''}"><i style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;background:${TAGS[x.tag] || '#FF8FAB'}"></i>${esc((x.time ? x.time + ' ' : '') + x.title)}</span>`).join('')}
+        ${list.slice(0, 3).map(x => `<span class="cal-t" data-drag="${x.id}" style="cursor:grab;font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;${x.done ? 'text-decoration:line-through;opacity:.6' : ''}"><i style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;background:${TAGS[x.tag] || '#FF8FAB'}"></i>${esc((x.time ? x.time + ' ' : '') + x.title)}</span>`).join('')}
         ${list.length > 3 ? `<span class="mut cal-t" style="font-size:11px">+${list.length - 3} more</span>` : ''}</button>`; }).join('')}
     </div></div>
   </section>
 
   <section class="card wide" style="display:flex;flex-direction:column;gap:12px">
     <div class="between"><h2>${esc(fmtD(sel))}</h2><span class="mut">${sl.length} task${sl.length === 1 ? '' : 's'}</span></div>
-    ${sl.length ? sl.map(taskRow).join('') : '<div class="empty">Nothing planned for this day.</div>'}
-    ${addTaskForm('Add to ' + fmtD(sel))}
+    <span class="mut">Hold a task (or grab ⋮⋮) and drag it to another time, or onto a day in the calendar.</span>
+    ${dayTimeline(sel, sl)}
   </section>
 
   <section class="card" style="display:flex;flex-direction:column;gap:12px">
@@ -714,7 +870,7 @@ function vHealth() {
   <section class="card wide" style="display:flex;flex-direction:column;gap:14px">
     <div class="between"><h2>Water <span class="s">ritual</span></h2><span class="mut">Daily minimum ${L(g)} L · ${g} glasses</span></div>
     <div class="row" style="gap:20px;align-items:center">
-      <div style="width:160px;flex:none">${waterGlass(w, g, 190)}</div>
+      <div style="width:160px;flex:none;padding-top:52px">${waterGlass(w, g, 230, false)}</div>
       <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:12px">
         <div style="display:grid;grid-template-columns:repeat(${Math.min(g, 12)},minmax(0,1fr));gap:6px">${[...Array(g)].map((_, i) => `<button data-act="glass" data-v="${i + 1}" aria-label="Glass ${i + 1}${i < w ? ', drunk' : ''}" style="height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;${i < w ? 'background:rgba(158,216,255,.4);border:1px solid #9ED8FF;box-shadow:0 0 10px rgba(158,216,255,.5)' : 'background:rgba(255,240,232,.06);border:1px solid var(--line);color:var(--mut)'}"><svg aria-hidden="true" width="14" height="18" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2h12l-1.6 15.2a2 2 0 01-2 1.8H5.6a2 2 0 01-2-1.8z"/></svg></button>`).join('')}</div>
         <p class="tip" style="${hit ? 'background:rgba(158,216,255,.18)' : ''}">${hit ? 'Water goal reached today. Your star is in the sky.' : (g - w) + ' more glass' + (g - w === 1 ? '' : 'es') + ' to reach your minimum.'}</p>
@@ -726,7 +882,7 @@ function vHealth() {
 
   <section class="card" style="display:flex;flex-direction:column;gap:10px">
     <div class="between"><h2>Vitamins <span class="s">& pills</span></h2><span class="mut">${taken} of ${S.pills.length} taken</span></div>
-    ${S.pills.length ? S.pills.map(p => `<div class="item"><button class="tick ${log[p.id] ? 'on' : ''}" data-act="pTog" data-id="${p.id}" aria-label="${log[p.id] ? 'Not taken' : 'Taken'}: ${esc(p.name)}">${log[p.id] ? TICK : ''}</button><span style="flex:1"><span class="${log[p.id] ? 'done' : ''}" style="font-weight:600">${esc(p.name)}</span><span class="mut" style="display:block">${esc(p.time || 'Any time')}</span></span><button class="x" data-act="pDel" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join('') : '<div class="empty">Add your own vitamins or pills and the time you take them.</div>'}
+    ${S.pills.length ? S.pills.map(p => `<div class="item">${pillIcon(p.name, log[p.id])}<span style="flex:1"><span class="${log[p.id] ? 'done' : ''}" style="font-weight:600">${esc(p.name)}</span><span class="mut" style="display:block">${esc(p.time || 'Any time')}</span></span><button class="tick ${log[p.id] ? 'on' : ''}" data-act="pTog" data-id="${p.id}" aria-label="${log[p.id] ? 'Not taken' : 'Taken'}: ${esc(p.name)}">${log[p.id] ? TICK : ''}</button><button class="x" data-act="pDel" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join('') : `<div class="empty" style="display:flex;flex-direction:column;align-items:center;gap:12px"><span style="display:flex;gap:10px">${pillIcon('vitamin d')}${pillIcon('omega 3')}${pillIcon('magnesium')}${pillIcon('vitamin c')}</span>Add your own vitamins or pills and the time you take them.</div>`}
     <form class="row" data-form="addPill"><input class="in" name="name" aria-label="Name" placeholder="e.g. Vitamin D" required style="flex:1 1 140px"><input class="in" name="time" type="time" aria-label="Time" style="width:120px"><button class="chip" type="submit">Add</button></form>
     <span class="mut">You set the list and times. Polara only reminds you, it gives no medical advice.</span>
   </section>
@@ -816,10 +972,11 @@ function vWrapped() {
   </section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px">
     <h2>Weekly <span class="s">wrapped</span></h2>
-    <p style="margin:0;font-size:15px">Built from your last 7 days. Screenshot the card for your stories, or copy the summary as text.</p>
-    <button class="btn" data-act="copyWrap">Copy summary</button>
+    <p style="margin:0;font-size:15px">Built from your last 7 days. Share it as a story picture: on iPhone, tap Share to stories and pick Instagram, then Stories. On a computer the picture is saved, ready to post.</p>
+    <button class="btn" data-act="shareWrap">Share to stories</button>
+    <button class="chip" data-act="copyWrap">Copy summary as text</button>
     <h2 style="margin-top:8px">Medal <span class="s">cabinet</span></h2>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${Object.keys(MEDALS).map(k => { const all = (S.medals || []).filter(m => m.k === k), wk = all.filter(m => m.d >= addDays(today(), -6)).length; return `<div style="padding:10px 12px;border-radius:14px;display:flex;gap:10px;align-items:center;${all.length ? 'background:rgba(255,240,232,.08);border:1px solid var(--line)' : 'border:1px dashed var(--line);opacity:.55'}"><span style="${all.length ? 'filter:drop-shadow(0 0 6px ' + MEDALS[k][1] + ')' : 'filter:grayscale(1)'}">${medalSvg(MEDALS[k][1], 26)}</span><span><b style="font-size:13px;display:block">${MEDALS[k][0]}</b><span class="mut" style="font-size:12px">×${all.length}${wk ? ' · ' + wk + ' this week' : ''}</span></span></div>`; }).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${Object.keys(MEDALS).map(k => { const all = (S.medals || []).filter(m => m.k === k), wk = all.filter(m => m.d >= addDays(today(), -6)).length; return `<div style="padding:12px 14px;border-radius:18px;display:flex;gap:12px;align-items:center;${all.length ? 'background:radial-gradient(120% 120% at 0% 0%,' + MEDALS[k][1] + '22,rgba(40,4,14,.55) 60%);border:1px solid ' + MEDALS[k][1] + '66;box-shadow:0 0 18px ' + MEDALS[k][1] + '22' : 'border:1px dashed var(--line);opacity:.5'}"><span style="${all.length ? '' : 'opacity:.55'}">${medalSvg(MEDALS[k][1], 30)}</span><span><b style="font-size:13px;display:block">${MEDALS[k][0]}</b><span class="mut" style="font-size:12px">×${all.length}${wk ? ' · ' + wk + ' this week' : ''}</span></span></div>`; }).join('')}</div>
     <h2 style="margin-top:8px">Your <span class="s">stars</span></h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">${STARS.map(s => { const on = S.stars && S.stars[s[0]]; return `<div style="padding:10px 12px;border-radius:14px;display:flex;gap:8px;align-items:flex-start;${on ? 'background:rgba(244,201,212,.16);border:1px solid var(--blush);box-shadow:0 0 14px rgba(255,143,171,.25)' : 'border:1px dashed var(--line);color:var(--mut)'}"><svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true" style="flex:none;margin-top:2px;${on ? 'filter:drop-shadow(0 0 4px #FF7A98)' : 'opacity:.35'}"><path d="${STAR}" fill="#FFF3EA"/></svg><span><b style="font-size:13px;display:block">${s[1]}</b><span style="font-size:12px;opacity:.85">${s[2]}</span></span></div>`; }).join('')}</div>
   </section>
@@ -835,14 +992,16 @@ function render() {
   const open = tasksOn(t).filter(x => !x.done).length;
   $('#dateLine').textContent = fmtD(t) + ' · ' + (S.soft[t] ? 'Soft day: be gentle with yourself' : open ? open + ' thing' + (open === 1 ? '' : 's') + ' left today' : 'all clear') + (S.sample ? ' · example data, clear it in Settings' : '');
   $('#tabs').innerHTML = TABS.map(x => `<button data-act="tab" data-v="${x}" class="${ui.tab === x ? 'on' : ''}" aria-current="${ui.tab === x ? 'page' : 'false'}"><svg class="ti" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${TI[x]}</svg>${x}</button>`).join('');
+  $('#wxTop').innerHTML = ui.tab === 'Today' ? wxFun(t) : '';
   $('#softKnob').className = 'knob' + (S.soft[t] ? ' on' : '');
   $('#softBtn').setAttribute('aria-pressed', !!S.soft[t]);
   $('#neon').classList.toggle('dim', !!S.soft[t]);
   const empty = !S.tasks.length && !S.habits.length && !S.pills.length && !S.goals.length && !S.expenses.length && !Object.keys(S.water).length;
   const intro = empty && ui.tab === 'Today' ? `<section class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between"><div><h2>Welcome to <span class="s">Polara</span></h2><span class="mut">Start typing above, or load an example week to try every feature.</span></div><div class="row"><button class="btn" data-act="sample">Load example week</button><button class="chip" data-act="settings">Set your name</button></div></section>` : '';
   $('#main').innerHTML = intro + ({ Today: vToday, Planner: vPlanner, Health: vHealth, Money: vMoney, Goals: vGoals, Coaches: vCoaches, Wrapped: vWrapped }[ui.tab])();
-  requestAnimationFrame(() => requestAnimationFrame(() => { document.querySelectorAll('circle.rg[data-to]').forEach(c => c.setAttribute('stroke-dasharray', c.dataset.to)); document.querySelectorAll('.rbar[data-w]').forEach(b => { b.style.width = b.dataset.w; ui.dash.bar = parseFloat(b.dataset.w); }); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { document.querySelectorAll('circle.rg[data-to]').forEach(c => c.setAttribute('stroke-dasharray', c.dataset.to)); document.querySelectorAll('.wd-lvl[data-to]').forEach(e => { e.style.transform = 'translateY(' + e.dataset.to + 'px)'; }); document.querySelectorAll('.rbar[data-w]').forEach(b => { b.style.width = b.dataset.w; ui.dash.bar = parseFloat(b.dataset.w); }); }));
   const f = $('#icsIn'); if (f) f.addEventListener('change', importIcs);
+  if (ui.tab === 'Wrapped') setTimeout(prepWrap, 300);
   const ft = $('#fTask'); if (ft) ft.addEventListener('change', () => { ui.timer.task = ft.value; });
 }
 
@@ -1094,10 +1253,233 @@ const F = {
   settings: f => { const v = new FormData(f), s = S.settings; s.name = v.get('name').trim().slice(0, 40); s.waterGoal = Math.max(8, Math.min(20, +v.get('waterGoal') || 8)); s.sleepGoal = Math.max(5, Math.min(11, +v.get('sleepGoal') || 8)); s.budget = Math.max(0, +v.get('budget') || 0); CATS.forEach(c => s.catLimits[c] = Math.max(0, +v.get('lim_' + c) || 0)); s.saveName = v.get('saveName').trim() || 'Savings goal'; s.saveTarget = Math.max(1, +v.get('saveTarget') || 1); closeDlg(); commit(); toast('Settings saved'); }
 };
 
+
+/* ---------- weather (Open-Meteo, no key) ---------- */
+function wxKind(c) { return c === 0 ? 'sun' : c <= 2 ? 'part' : c === 3 ? 'cloud' : c <= 48 ? 'fog' : c <= 67 || (c >= 80 && c <= 82) ? 'rain' : c <= 77 || c === 85 || c === 86 ? 'snow' : 'storm'; }
+const WXL = { sun: 'Clear', part: 'Partly cloudy', cloud: 'Cloudy', fog: 'Foggy', rain: 'Rain', snow: 'Snow', storm: 'Storm' };
+function wxIcon(k, z) {
+  const sun = '<circle cx="10" cy="10" r="3.6" fill="#FFD59E" stroke="none"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M4.7 15.3L6 14M14 6l1.3-1.3" stroke="#FFD59E"/>';
+  const cl = '<path d="M6 15.5h8.2a3.2 3.2 0 00.3-6.4A4.6 4.6 0 005.6 10a2.8 2.8 0 00.4 5.5z" fill="#FFF3EA" stroke="none"/>';
+  const g = { sun, part: '<g transform="translate(-3 -3) scale(.8)">' + sun + '</g>' + cl, cloud: cl, fog: cl + '<path d="M4 17.5h12M6 19h8" stroke="#FFF3EA"/>', rain: cl + '<path d="M7.5 17l-.8 2M10.5 17l-.8 2M13.5 17l-.8 2" stroke="#9ED8FF"/>', snow: cl + '<path d="M7.5 18.2h.01M10.5 18.8h.01M13.5 18.2h.01" stroke="#FFF3EA" stroke-width="2.2"/>', storm: cl + '<path d="M10.5 15.5l-2 3h2.5l-1.5 2.5" stroke="#FFD59E"/>' }[k];
+  return `<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 20 21" fill="none" stroke-width="1.6" stroke-linecap="round" style="flex:none;filter:drop-shadow(0 0 4px rgba(255,180,200,.55))">${g}</svg>`;
+}
+let wxBusy = false;
+async function wxLoad(force) {
+  const L0 = S.settings.wx; if (!L0 || wxBusy) return;
+  const key = L0.lat + ',' + L0.lon;
+  if (!force && ui.wx && ui.wx.key === key && Date.now() - ui.wx.at < 30 * 60e3) return;
+  wxBusy = true;
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + L0.lat + '&longitude=' + L0.lon + '&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=14';
+    const r = await fetch(u); if (!r.ok) throw new Error('weather ' + r.status); const j = await r.json(); if (!j.daily) throw new Error('no data');
+    const daily = {}; (j.daily.time || []).forEach((d, i) => { daily[d] = { kind: wxKind(j.daily.weather_code[i]), max: j.daily.temperature_2m_max[i], min: j.daily.temperature_2m_min[i], rain: j.daily.precipitation_probability_max[i] || 0 }; daily[d].label = WXL[daily[d].kind] + ' · ' + Math.round(daily[d].min) + '° to ' + Math.round(daily[d].max) + '°'; });
+    const hourly = {}; (j.hourly.time || []).forEach((h, i) => { hourly[h] = { t: j.hourly.temperature_2m[i], p: j.hourly.precipitation_probability[i] || 0, kind: wxKind(j.hourly.weather_code[i]) }; });
+    ui.wx = { key, at: Date.now(), cur: { t: j.current.temperature_2m, feel: j.current.apparent_temperature, kind: wxKind(j.current.weather_code) }, daily, hourly };
+    render();
+  } catch (e) { ui.wx = { key, at: Date.now(), err: true, daily: {}, hourly: {} }; }
+  finally { wxBusy = false; }
+}
+const wxDay = d => ui.wx && ui.wx.daily && ui.wx.daily[d];
+function wxHint(d) {
+  const w = wxDay(d); if (!w) return '';
+  const hrs = Object.entries(ui.wx.hourly).filter(([h, v]) => h.startsWith(d) && +h.slice(11, 13) >= 7 && +h.slice(11, 13) <= 22);
+  const wet = hrs.find(([, v]) => v.p >= 60);
+  if (wet) return 'Rain likely around ' + wet[0].slice(11, 16) + '. Take an umbrella.';
+  if (w.kind === 'snow') return 'Snow today. Warm socks, slow steps.';
+  if (w.max >= 27) return 'Hot day. Your water matters more today.';
+  if (w.min <= 2) return 'Cold start. Wear layers.';
+  if (w.kind === 'sun') return 'Sunny. A walk would feel good.';
+  return 'No rain expected.';
+}
+function wxStrip(d) {
+  if (!S.settings.wx) return `<div class="wx"><span style="font-size:22px">☁︎</span><span style="flex:1;font-size:14px"><b>Add the weather</b><br><span class="mut">See rain and temperature next to your plan.</span></span><button class="chip" type="button" data-act="wxLoc" style="min-height:36px">Use my location</button><button class="chip" type="button" data-act="wxCity" style="min-height:36px">City</button></div>`;
+  const w = wxDay(d), isT = d === today();
+  if (!ui.wx || (!w && !ui.wx.err)) { if (!ui.wx || ui.wx.key !== S.settings.wx.lat + ',' + S.settings.wx.lon) setTimeout(() => wxLoad(), 0); return `<div class="wx"><span class="mut">Loading the weather for ${esc(S.settings.wx.name)}…</span></div>`; }
+  if (ui.wx.err) return `<div class="wx"><span class="mut" style="flex:1">The weather could not load right now.</span><button class="chip" data-act="wxRetry" style="min-height:36px">Try again</button></div>`;
+  if (!w) return '';
+  const temp = isT ? Math.round(ui.wx.cur.t) : Math.round(w.max), kind = isT ? ui.wx.cur.kind : w.kind;
+  return `<div class="wx">${wxIcon(kind, 40)}<div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:26px;letter-spacing:-.03em">${temp}°</b><span style="font-size:14px;font-weight:600">${WXL[kind]}</span><span class="mut" style="font-size:13px">${Math.round(w.min)}° / ${Math.round(w.max)}° · rain ${w.rain}%${isT ? ' · feels ' + Math.round(ui.wx.cur.feel) + '°' : ''}</span></div><div style="font-size:13px;margin-top:2px">${esc(wxHint(d))}</div></div><button class="chip" data-act="wxCity" aria-label="Change weather place" style="min-height:32px;font-size:12px;padding:0 10px">${esc(S.settings.wx.name)}</button></div>`;
+}
+A.wxLoc = () => {
+  if (!navigator.geolocation || !isSecureContext) { A.wxCity(); return; }
+  toast('Finding your place…');
+  let done = false; const fail = msg => { if (done) return; done = true; toast(msg); A.wxCity(); };
+  const guard = setTimeout(() => fail('Location took too long. Type your city instead.'), 12000);
+  navigator.geolocation.getCurrentPosition(p => { if (done) return; done = true; clearTimeout(guard); S.settings.wx = { lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3), name: 'My location' }; save(); ui.wx = null; wxLoad(true); render(); },
+    e => { clearTimeout(guard); fail(e && e.code === 1 ? 'Location is blocked for this site. Type your city, or allow location in your phone settings.' : 'Could not find your location. Type your city instead.'); },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 3600e3 });
+};
+A.wxCity = () => openDlg(`<h2>Weather <span class="s">place</span></h2><div class="row" style="margin-top:12px"><input class="in" name="q" placeholder="City, e.g. Vienna" required style="flex:1"><button class="btn" type="submit">Save</button></div><div class="row" style="margin-top:12px"><button class="chip" type="button" data-act="wxCancel">Cancel</button>${S.settings.wx ? '<button class="chip" type="button" data-act="wxOff">Hide the weather</button>' : ''}</div>`, 'wxCity');
+A.wxOff = () => { delete S.settings.wx; ui.wx = null; closeDlg(); save(); render(); };
+A.wxRetry = () => wxLoad(true);
+A.wxCancel = () => closeDlg();
+F.wxCity = async f => {
+  const q = new FormData(f).get('q').trim(); if (!q) return;
+  try { const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(q)); const j = await r.json(); const c = j.results && j.results[0];
+    if (!c) { toast('City not found. Try another spelling.'); return; }
+    S.settings.wx = { lat: +c.latitude.toFixed(3), lon: +c.longitude.toFixed(3), name: c.name }; save(); ui.wx = null; closeDlg(); wxLoad(true); render();
+  } catch (e) { toast('Could not reach the weather service.'); }
+};
+
+
+/* playful weather card for the Today screen */
+const WXW = { sun: 'sunny', part: 'a bit cloudy', cloud: 'cloudy', fog: 'foggy', rain: 'rainy', snow: 'snowy', storm: 'stormy' };
+const WXT = { sun: '255,213,158', part: '255,200,170', cloud: '214,180,255', fog: '255,240,232', rain: '158,216,255', snow: '200,236,255', storm: '170,130,255' };
+const WXBG = Object.fromEntries(Object.entries(WXT).map(([k, c]) => [k, `radial-gradient(120% 150% at 0% 0%,rgba(${c},.30),rgba(${c},0) 60%),radial-gradient(90% 120% at 100% 100%,rgba(255,143,171,.16),rgba(255,143,171,0) 60%),linear-gradient(rgba(92,14,34,.62),rgba(64,8,24,.62))`]));
+function wxArt(k) {
+  const sun = '<g class="wfx-sun"><circle cx="30" cy="26" r="11" fill="#FFD59E"/><g stroke="#FFD59E" stroke-width="3" stroke-linecap="round">' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const r = a * Math.PI / 180; return `<path d="M${(30 + Math.cos(r) * 16).toFixed(1)} ${(26 + Math.sin(r) * 16).toFixed(1)}L${(30 + Math.cos(r) * 20).toFixed(1)} ${(26 + Math.sin(r) * 20).toFixed(1)}"/>`; }).join('') + '</g></g><path d="M25.5 27q4.5 4 9 0" stroke="#7A2A1E" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="26" cy="23" r="1.6" fill="#7A2A1E"/><circle cx="34" cy="23" r="1.6" fill="#7A2A1E"/>';
+  const cloud = (x, y, s, o) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><g class="wfx-cloud"><path d="M8 30h30a9 9 0 001-18A13 13 0 0014 14a8 8 0 00-6 16z" fill="#FFF3EA"/></g></g>`;
+  const face = '<g transform="translate(22 34)"><circle cx="0" cy="0" r="1.6" fill="#5C0E1C"/><circle cx="9" cy="0" r="1.6" fill="#5C0E1C"/><path d="M1.5 4q3 2.6 6 0" stroke="#5C0E1C" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>';
+  const drops = c => [14, 26, 38].map((x, i) => `<path class="wfx-drop" style="animation-delay:${i * .35}s" d="M${x} 50q-2.5 4 0 6q2.5-2 0-6Z" fill="${c}"/>`).join('');
+  const flakes = [14, 27, 40].map((x, i) => `<circle class="wfx-drop" style="animation-delay:${i * .5}s" cx="${x}" cy="52" r="2.2" fill="#FFF3EA"/>`).join('');
+  const body = { sun: sun, part: '<g transform="translate(6 -4) scale(.75)">' + sun + '</g>' + cloud(6, 14, 1, 1) + face, cloud: cloud(-2, 4, .8, .55) + cloud(8, 14, 1, 1) + face, fog: cloud(6, 10, 1, .9) + '<path d="M6 50h44M12 56h32" stroke="#FFF3EA" stroke-width="3" stroke-linecap="round" opacity=".6"/>', rain: cloud(6, 6, 1, 1) + '<g transform="translate(0 -8)">' + face + '</g>' + drops('#9ED8FF'), snow: cloud(6, 6, 1, 1) + '<g transform="translate(0 -8)">' + face + '</g>' + flakes, storm: cloud(6, 6, 1, 1) + '<path class="wfx-bolt" d="M30 40l-6 9h5l-3 8 9-11h-5l3-6Z" fill="#FFD59E"/>' }[k];
+  return `<svg aria-hidden="true" width="64" height="64" viewBox="0 0 60 60" style="flex:none;overflow:visible;filter:drop-shadow(0 0 10px rgba(255,190,210,.55))">${body}</svg>`;
+}
+
+const POLA_SAYS = ['Small steps still count as steps.', 'You were born to win, even on slow days.', 'Do one thing today your future self will thank you for.', 'Rest is part of the plan.', 'Glow at your own pace.', 'Three things done is a good day.', 'Drink your water, queen.', 'You don’t need a perfect day, just a kind one.', 'Progress, not perfection.', 'Your only competition is yesterday’s you.', 'Soft heart, strong plans.', 'Be the main character of your calendar.', 'A tiny win is still a win.', 'Breathe first, then plan.', 'Today is a fresh page. Make it pretty.', 'Done is better than perfect.', 'You are allowed to start again at any time.', 'Make it simple, then make it happen.', 'Your pace is the right pace.', 'Light up one planet at a time.', 'Hydrate, plan, conquer.', 'Be proud of how far you’ve come.', 'Choose focus over noise today.', 'Kindness to yourself is productive too.', 'One brave thing today.', 'You and me, one star at a time.', 'Make space for what makes you glow.', 'Your 2027 starts with today.', 'Stars don’t rush, they shine.', 'Plan less, feel more.'];
+const POLA_SOFT = ['Rough day? Only three things matter.', 'Gentle counts as productive today.', 'Rest now, shine later.', 'You’re doing more than you think.'];
+function polaSays(d) { const list = S.soft[d] ? POLA_SOFT : POLA_SAYS; let h = 0; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) % 9973; return list[h % list.length]; }
+function polaMini(size) { return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 120 120" style="flex:none;overflow:visible;filter:drop-shadow(0 0 10px #FF7A98) drop-shadow(0 0 22px rgba(255,59,107,.6))"><g class="wfx-pola"><path d="M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z" fill="#FFF3EA"/><circle cx="41" cy="69" r="6" fill="#FF8FAB" opacity=".7"/><circle cx="79" cy="69" r="6" fill="#FF8FAB" opacity=".7"/><path d="M45 60q5-7 10 0M65 60q5-7 10 0" fill="none" stroke="#5C0E1C" stroke-width="3.2" stroke-linecap="round"/><path d="M51 70q9 9 18 0" fill="none" stroke="#5C0E1C" stroke-width="3" stroke-linecap="round"/></g></svg>`; }
+function wxFun(d) {
+  if (!S.settings.wx) return `<div class="wxf" style="background:${WXBG.part}">${wxArt('part')}<div style="flex:1;min-width:0"><b style="font-size:17px">What's the sky doing?</b><div class="mut" style="font-size:13px">Pola checks the weather for your plan.</div></div><div class="row" style="gap:8px"><button class="chip" type="button" data-act="wxLoc" style="min-height:36px">Use my location</button><button class="chip" type="button" data-act="wxCity" style="min-height:36px">City</button></div></div>`;
+  if (!ui.wx || ui.wx.key !== S.settings.wx.lat + ',' + S.settings.wx.lon) { setTimeout(() => wxLoad(), 0); return `<div class="wxf" style="background:${WXBG.cloud}">${wxArt('cloud')}<span class="mut">Pola is looking at the sky over ${esc(S.settings.wx.name)}…</span></div>`; }
+  if (ui.wx.err) return `<div class="wxf">${wxArt('fog')}<span class="mut" style="flex:1">The weather could not load right now.</span><button class="chip" data-act="wxRetry" style="min-height:36px">Try again</button></div>`;
+  const w = wxDay(d); if (!w) return '';
+  const k = ui.wx.cur.kind, now = new Date().getHours();
+  const hrs = [1, 2, 3, 4, 5].map(i => { const h = (now + i) % 24, day = now + i >= 24 ? addDays(d, 1) : d; const v = ui.wx.hourly[day + 'T' + pad(h) + ':00']; return v ? `<span class="wxh"><span>${pad(h)}</span>${wxIcon(v.kind, 18)}<b>${Math.round(v.t)}°</b></span>` : ''; }).join('');
+  return `<div class="wxf" style="background:${WXBG[k]}">
+    ${wxArt(k)}
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:38px;line-height:1;letter-spacing:-.04em">${Math.round(ui.wx.cur.t)}°</b><span class="s" style="font-size:30px;line-height:1">${WXW[k]}</span><span class="mut" style="font-size:13px">${Math.round(w.min)}° / ${Math.round(w.max)}° · feels ${Math.round(ui.wx.cur.feel)}°</span></div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" style="flex:none;filter:drop-shadow(0 0 4px #FF7A98)"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#FFF3EA"/></svg>${esc(wxHint(d))}</div>
+      <div class="wxhs">${hrs}</div>
+    </div>
+    <button class="chip" type="button" data-act="wxCity" aria-label="Change weather place" style="min-height:30px;font-size:12px;padding:0 10px;align-self:flex-start">${esc(S.settings.wx.name)}</button>
+  </div>`;
+}
+
+/* ---------- day timeline for the Planner ---------- */
+function dayTimeline(d, list) {
+  const hr = x => x.time ? +x.time.slice(0, 2) : null;
+  const hs = list.map(hr).filter(h => h !== null);
+  const from = Math.min(6, ...hs), to = Math.max(23, ...hs);
+  const any = list.filter(x => !x.time);
+  const wxh = h => { const v = ui.wx && ui.wx.hourly && ui.wx.hourly[d + 'T' + pad(h) + ':00']; return v ? `<span style="display:flex;align-items:center;gap:2px;font-size:10px;font-weight:600;margin-top:2px">${wxIcon(v.kind, 12)}${Math.round(v.t)}°</span>` : ''; };
+  let out = `<div style="display:flex;flex-direction:column;gap:2px"><div class="slot" data-slot="" data-date="${d}"><span class="hl" style="padding-top:9px">Any<br>time</span><div class="sl">${any.length ? any.map(taskRow).join('') : '<span class="mut" style="font-size:12px">Drop here for no fixed time</span>'}</div></div>`;
+  for (let h = from; h <= to; h++) {
+    const items = list.filter(x => hr(x) === h);
+    out += `<div class="slot" data-slot="${pad(h)}:00" data-date="${d}" style="${items.length ? '' : 'min-height:34px'}"><span class="hl">${pad(h)}:00${wxh(h)}</span><div class="sl" style="border-top:1px solid rgba(255,230,220,.08)">${items.map(taskRow).join('')}</div></div>`;
+  }
+  return out + '</div>' + addTaskForm('Add to ' + fmtD(d));
+}
+
+/* ---------- drag a task to another day or time (finger or mouse) ---------- */
+let dg = null, lp = null;
+function dropAt(x, y) { const el = document.elementFromPoint(x, y); return el && el.closest('[data-slot],[data-dropday]'); }
+function beginDrag(el, x, y) {
+  const id = el.dataset.drag, t = findT(id); if (!t) return;
+  sw = null; lp = null;
+  const r = el.getBoundingClientRect(), g = el.cloneNode(true);
+  g.id = 'dgGhost'; g.removeAttribute('data-drag'); g.style.width = Math.max(r.width, 180) + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+  if (el.classList.contains('cal-t')) { g.style.background = '#4F0B1B'; g.style.padding = '8px 12px'; g.style.fontSize = '14px'; }
+  document.body.appendChild(g); el.style.opacity = '.35'; document.body.classList.add('dragging');
+  dg = { id, el, g, ox: x - r.left, oy: y - r.top, x, y, tgt: null };
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  (function loop() { if (!dg) return; const m = 90, v = dg.y < m ? -14 : dg.y > innerHeight - m ? 14 : 0; if (v) window.scrollBy(0, v); requestAnimationFrame(loop); })();
+}
+function moveDrag(x, y) {
+  dg.x = x; dg.y = y; dg.g.style.left = (x - dg.ox) + 'px'; dg.g.style.top = (y - dg.oy) + 'px';
+  const tg = dropAt(x, y);
+  if (tg !== dg.tgt) { if (dg.tgt) dg.tgt.classList.remove('drop-on'); dg.tgt = tg; if (tg) tg.classList.add('drop-on'); }
+}
+function endDrag(cancel) {
+  const d = dg; dg = null; if (!d) return;
+  d.g.remove(); d.el.style.opacity = ''; document.body.classList.remove('dragging'); if (d.tgt) d.tgt.classList.remove('drop-on');
+  const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, { capture: true }), 60);
+  const t = findT(d.id); if (cancel || !d.tgt || !t) return;
+  const was = t.date + ' ' + t.time;
+  if (d.tgt.dataset.slot !== undefined) {
+    t.date = d.tgt.dataset.date;
+    if (d.tgt.dataset.slot === '') t.time = '';
+    else { const r = d.tgt.getBoundingClientRect(), half = d.y > r.top + r.height / 2 && r.height > 50; t.time = d.tgt.dataset.slot.slice(0, 3) + (half ? '30' : '00'); }
+  } else t.date = d.tgt.dataset.dropday;
+  if (was === t.date + ' ' + t.time) return;
+  commit(); toast('Moved to ' + fmtD(t.date) + (t.time ? ' · ' + t.time : ''));
+}
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-drag]'); if (!el || (e.button && e.button !== 0)) return;
+  const handle = e.target.closest('.dh'); const ia = e.target.closest('button,input,select,a,textarea');
+  if (!handle && ia && el.contains(ia)) return;
+  if (handle) { e.preventDefault(); beginDrag(el, e.clientX, e.clientY); return; }
+  lp = { x: e.clientX, y: e.clientY, pid: e.pointerId, el, t: setTimeout(() => { if (lp) beginDrag(lp.el, lp.x, lp.y); }, 380) };
+}, true);
+document.addEventListener('pointermove', e => {
+  if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) { clearTimeout(lp.t); lp = null; }
+  if (dg) { e.preventDefault(); moveDrag(e.clientX, e.clientY); }
+}, true);
+document.addEventListener('pointerup', () => { if (lp) { clearTimeout(lp.t); lp = null; } if (dg) endDrag(false); }, true);
+document.addEventListener('pointercancel', () => { if (lp) { clearTimeout(lp.t); lp = null; } if (dg) endDrag(true); }, true);
+document.addEventListener('touchmove', e => { if (dg) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (dg || e.target.closest('[data-drag]')) e.preventDefault(); });
+
+/* ---------- Wrapped as a story picture (1080 × 1920) ---------- */
+async function makeWrapFile() {
+  const w = wrapStats(), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const c = cv.getContext('2d');
+  try { await Promise.all([document.fonts.load('120px "Pinyon Script"'), document.fonts.load('800 60px "Plus Jakarta Sans"'), document.fonts.load('500 30px "Plus Jakarta Sans"')]); } catch (e) {}
+  let g = c.createRadialGradient(540, 520, 40, 540, 760, 1300); g.addColorStop(0, '#9A1E33'); g.addColorStop(.45, '#5A0C1E'); g.addColorStop(1, '#22030B'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  const blob = (x, y, r, col) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
+  blob(160, 420, 520, 'rgba(255,80,130,.30)'); blob(950, 1600, 600, 'rgba(190,150,255,.18)');
+  let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 90; i++) { const x = rnd() * 1080, y = rnd() * 1920, r = .8 + rnd() * 2.2; c.globalAlpha = .25 + rnd() * .6; c.shadowColor = '#FF8FAB'; c.shadowBlur = 10; c.fillStyle = '#FFF6F0'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  c.globalAlpha = 1; c.shadowBlur = 0;
+  const pola = new Image(); pola.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -14 140 144" width="420" height="432">' + POLA[w.all && w.done >= w.all * .8 ? 'win' : 'daily'] + '</svg>');
+  await new Promise(r => { pola.onload = r; pola.onerror = r; });
+  const neon = (txt, x, y, size, col) => { c.font = size + 'px "Pinyon Script"'; c.textAlign = 'center'; c.fillStyle = col || '#FFF3EA'; [[60, '#FF3B6B'], [26, '#FF8FAB'], [8, '#FFFFFF']].forEach(([b, sc]) => { c.shadowColor = sc; c.shadowBlur = b; c.fillText(txt, x, y); }); c.shadowBlur = 0; c.fillText(txt, x, y); };
+  const sans = (txt, x, y, size, wgt, col, al) => { c.font = (wgt || 800) + ' ' + size + 'px "Plus Jakarta Sans", sans-serif'; c.textAlign = al || 'center'; c.fillStyle = col || '#FFF3EA'; c.fillText(txt, x, y); };
+  const rr = (x, y, W, H, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + W, y, x + W, y + H, r); c.arcTo(x + W, y + H, x, y + H, r); c.arcTo(x, y + H, x, y, r); c.arcTo(x, y, x + W, y, r); c.closePath(); };
+  const glass = (x, y, W, H) => { rr(x, y, W, H, 34); c.fillStyle = 'rgba(58,6,18,.72)'; c.shadowColor = 'rgba(255,90,130,.35)'; c.shadowBlur = 40; c.fill(); c.shadowBlur = 0; c.lineWidth = 2; c.strokeStyle = 'rgba(255,220,230,.45)'; c.stroke(); };
+  c.font = '500 30px "Plus Jakarta Sans"'; sans('POLARA', 540, 250, 30, 800, '#F4C9D4'); c.letterSpacing = '0px';
+  sans(fmtD(w.from).slice(5) + ' – ' + fmtD(w.to).slice(5), 540, 300, 30, 500, 'rgba(255,243,234,.8)');
+  c.shadowColor = '#FF3B6B'; c.shadowBlur = 50; c.drawImage(pola, 540 - 120, 340, 240, 247); c.shadowBlur = 0;
+  neon('Born to win', 540, 760, 170);
+  sans('my week, wrapped', 540, 840, 34, 500, '#F4C9D4');
+  const head = w.all && w.done >= w.all * .8 ? 'Focused and unstoppable.' : w.goalDays >= 5 ? 'Soft, steady and very hydrated.' : 'One step at a time, still winning.';
+  sans(head, 540, 920, 48, 800);
+  const cells = [[w.done + '/' + w.all, 'tasks done'], [w.water.toFixed(1) + ' L', 'water'], [w.sleep ? w.sleep.toFixed(1) + ' h' : '—', 'average sleep'], [String(w.focus), 'focus sessions']];
+  cells.forEach(([n, l], i) => { const x = 90 + (i % 2) * 460, y = 990 + Math.floor(i / 2) * 230; glass(x, y, 440, 200); sans(n, x + 40, y + 105, 76, 800, '#FFF3EA', 'left'); sans(l, x + 42, y + 160, 30, 500, '#F4C9D4', 'left'); });
+  glass(90, 1470, 900, 150); sans(w.streak + ' day streak', 130, 1540, 50, 800, '#FFF3EA', 'left'); sans(w.medals + ' medals · ' + w.ns + ' no-spend days', 132, 1590, 30, 500, '#F4C9D4', 'left');
+  if (w.win) { const wt = '“' + (w.win.length > 46 ? w.win.slice(0, 44) + '…' : w.win) + '”'; sans('BIGGEST WIN', 540, 1690, 26, 800, '#F4C9D4'); sans(wt, 540, 1745, 36, 700); }
+  sans('@thepolarastudio', 540, w.win ? 1835 : 1760, 30, 800, 'rgba(255,243,234,.85)');
+  return await new Promise(r => cv.toBlob(b => r(new File([b], 'Polara-wrapped.png', { type: 'image/png' })), 'image/png'));
+}
+function prepWrap() { const k = JSON.stringify(wrapStats()); if (ui.wrapKey === k && ui.wrapFile) return; ui.wrapKey = k; ui.wrapFile = null; makeWrapFile().then(f => { if (ui.wrapKey === k) ui.wrapFile = f; }).catch(() => {}); }
+A.shareWrap = async () => {
+  let file = ui.wrapFile;
+  if (!file) { toast('Making your story…'); file = await makeWrapFile(); ui.wrapFile = file; }
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'My week with Polara' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = 'Polara-wrapped.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Saved. Add it to your story from your photos.');
+};
+
+
+/* ---------- glow: twinkling stars + sparkle burst on finished tasks ---------- */
+(function () {
+  const cv = document.getElementById('pfStars'); if (!cv) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches; const c = cv.getContext('2d'); let st = [], W = 0, H = 0;
+  function size() { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; c.setTransform(d, 0, 0, d, 0, 0); st = Array.from({ length: Math.round(W * H / 14000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .5 + Math.random() * 1.6, s: .6 + Math.random() * 2, o: Math.random() * 6, v: 2 + Math.random() * 6 })); }
+  function draw(t) { c.clearRect(0, 0, W, H); for (const p of st) { const a = .25 + .6 * Math.abs(Math.sin(t / 1000 * p.s + p.o)); const y = rm ? p.y : (p.y - t / 1000 * p.v + H * 10) % H; c.globalAlpha = a; c.fillStyle = '#FFF6F0'; c.shadowColor = '#FF8FAB'; c.shadowBlur = 8; c.beginPath(); c.arc(p.x, y, p.r, 0, 7); c.fill(); } if (!rm) requestAnimationFrame(draw); }
+  size(); addEventListener('resize', size); requestAnimationFrame(draw);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.tick'); if (!b || b.classList.contains('on') || rm) return;
+    const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 12; i++) { const d = document.createElement('i'); d.className = 'pfBurst'; d.innerHTML = '<svg viewBox="0 0 12 12" width="10" height="10"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="' + ['#FFF3EA', '#FFD59E', '#FF8FAB', '#BFE3FF'][i % 4] + '"/></svg>'; d.style.left = cx - 5 + 'px'; d.style.top = cy - 5 + 'px'; document.body.appendChild(d); const a = i / 12 * Math.PI * 2, dist = 30 + Math.random() * 34; d.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist}px) scale(1.2) rotate(180deg)`, opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => d.remove(); }
+  }, true);
+})();
+
 /* swipe right to finish */
 let sw = null;
 document.addEventListener('pointerdown', e => {
-  const row = e.target.closest('.sw > .item'); if (!row || e.target.closest('button,input,select,a') || (e.button && e.button !== 0)) return;
+  const row = e.target.closest('.sw > .item'); if (dg || lp && e.target.closest('.dh') || !row || e.target.closest('button,input,select,a,.dh') || (e.button && e.button !== 0)) return;
   sw = { row, id: row.dataset.sid, x: e.clientX, y: e.clientY, dx: 0, on: false, w: row.offsetWidth, bg: row.previousElementSibling, pid: e.pointerId };
 });
 document.addEventListener('pointermove', e => {
