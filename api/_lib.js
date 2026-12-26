@@ -10,6 +10,17 @@ export const LIMITS = {
 };
 export const FOUNDING_SPOTS = 200;
 
+// Monthly AI token budget per plan (input + output tokens, all AI calls together).
+// Change in Vercel env vars without touching code: TOKENS_FREE, TOKENS_PLUS, TOKENS_PRO.
+const num = (v, d) => (Number.isFinite(+v) && +v > 0 ? +v : d);
+export const TOKENS = {
+  free: num(process.env.TOKENS_FREE, 150000),
+  plus: num(process.env.TOKENS_PLUS, 1500000),
+  pro: num(process.env.TOKENS_PRO, 5000000)
+};
+// Longest answer one AI call may write, per plan.
+export const MAX_OUT = { free: 500, plus: 800, pro: 1000 };
+
 export function ready() { return !!(SB && ANON && SERVICE); }
 
 export async function getUser(req) {
@@ -38,7 +49,9 @@ export async function account(user) {
   if (!rows.length) rows = await db('accounts?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'return=representation,resolution=merge-duplicates' }, body: JSON.stringify({ user_id: user.id, email: user.email }) });
   let a = rows[0];
   if (a.ai_month !== monthKey()) {
-    a = (await db('accounts?user_id=eq.' + user.id, { method: 'PATCH', body: JSON.stringify({ ai_month: monthKey(), ai_used: 0, parse_used: 0 }) }))[0];
+    const reset = { ai_month: monthKey(), ai_used: 0, parse_used: 0 };
+    try { a = (await db('accounts?user_id=eq.' + user.id, { method: 'PATCH', body: JSON.stringify({ ...reset, tokens_used: 0 }) }))[0]; }
+    catch (e) { a = (await db('accounts?user_id=eq.' + user.id, { method: 'PATCH', body: JSON.stringify(reset) }))[0]; } // tokens_used column not added yet
   }
   return a;
 }
