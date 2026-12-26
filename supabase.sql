@@ -29,3 +29,6 @@ drop policy if exists "own planner update" on public.planner_state;
 create policy "own planner read" on public.planner_state for select using (auth.uid() = user_id);
 create policy "own planner insert" on public.planner_state for insert with check (auth.uid() = user_id);
 create policy "own planner update" on public.planner_state for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- AI token budget per plan (added Dec 25). Safe to run again.
+alter table public.accounts add column if not exists tokens_used bigint not null default 0;
