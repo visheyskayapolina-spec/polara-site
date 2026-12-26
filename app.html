@@ -294,7 +294,7 @@ const TICK = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"
 
 const blank = () => ({ v: 1, updatedAt: 0, sample: false,
   settings: { name: '', waterGoal: 8, sleepGoal: 8, budget: 1200, catLimits: { Groceries: 350, 'Eating out': 200, Transport: 60, Fun: 150, Subscriptions: 140, Other: 300 }, saveName: 'Savings goal', saveTarget: 1000 },
-  tasks: [], habits: [], water: {}, sleep: {}, pills: [], pillLog: {}, mood: {}, energy: {}, expenses: [], noSpend: {}, saved: 0, goals: [], journal: {}, soft: {}, late: {}, focus: {}, stars: null, medals: [], cele: {}, goalsDone: {}, plan: 'free', chats: {}, aiUse: {} });
+  tasks: [], habits: [], water: {}, sleep: {}, pills: [], pillLog: {}, mood: {}, energy: {}, expenses: [], noSpend: {}, saved: 0, goals: [], journal: {}, soft: {}, late: {}, focus: {}, stars: null, medals: [], cele: {}, goalsDone: {}, plan: 'free', chats: {}, aiUse: {}, progs: {}, progWon: [], snooze: {} });
 
 let S = blank();
 const ui = { tab: 'Today', sel: today(), month: today().slice(0, 7), aiBusy: false, showAll: false, dash: {}, timer: { secs: 1500, len: 1500, run: false, h: null, task: '' }, clearArm: false, celeQ: [], acct: '', coach: null, coachBusy: false, web: false, email: '', acc: null };
@@ -309,7 +309,7 @@ function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => { if (docRef) docRef.set(JSON.parse(JSON.stringify(S))).catch(() => {}); }, 700);
 }
-function commit() { checkStars(true); checkMoments(true); save(); render(); }
+function commit() { syncProgs(); checkStars(true); checkMoments(true); checkProgs(true); save(); render(); }
 
 /* ---------- helpers on data ---------- */
 const tasksOn = d => S.tasks.filter(t => t.date === d).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1);
@@ -647,16 +647,23 @@ function vCoach() {
   const open = tasksOn(t).filter(x => !x.done).length;
   const mSpent = S.expenses.filter(x => monthKey(x.date) === monthKey(t)).reduce((a, x) => a + x.amount, 0);
   const dim = new Date(parseD(t).getFullYear(), parseD(t).getMonth() + 1, 0).getDate(), day = parseD(t).getDate();
-  let c;
-  if (avg && avg < S.settings.sleepGoal - 1) c = ['Sleep coach', 'You averaged ' + avg.toFixed(1) + ' h of sleep lately. Add a wind-down at 22:15 tonight?', 'Add to plan', 'coachSleep', 'sleep'];
-  else if (hour >= 14 && w < goalFor(t) / 2) c = ['Water coach', 'Only ' + w + ' glasses so far today. Have one now and keep a bottle near you?', '+1 glass', 'coachWater', 'hydra'];
-  else if (S.settings.budget && mSpent / S.settings.budget > day / dim + .1) c = ['Money coach', 'You have spent ' + money(mSpent) + ', a bit faster than planned this month. Make tomorrow a no-spend day?', 'Plan it', 'coachMoney', 'money'];
-  else if (open > 5 && !S.soft[t]) c = ['Planning coach', open + ' open tasks is a lot for one day. Switch to Soft day and keep only your top 3?', 'Turn on Soft day', 'soft', 'focus'];
-  else c = ['Your coach', 'You are on track today. Log last night’s sleep in Health so I can help with your energy.', 'Open Health', 'goHealth', 'daily'];
+  const cand = [];
+  if (avg && avg < S.settings.sleepGoal - 1) cand.push(['Sleep coach', 'You averaged ' + avg.toFixed(1) + ' h of sleep lately. Add a wind-down at 22:15 tonight?', 'Add to plan', 'coachSleep', 'sleep']);
+  if (hour >= 14 && w < goalFor(t) / 2) cand.push(['Water coach', 'Only ' + w + ' glasses so far today. Have one now and keep a bottle near you?', '+1 glass', 'coachWater', 'hydra']);
+  if (S.settings.budget && mSpent / S.settings.budget > day / dim + .1) cand.push(['Money coach', 'You have spent ' + money(mSpent) + ', a bit faster than planned this month. Make tomorrow a no-spend day?', 'Plan it', 'coachMoney', 'money']);
+  if (open > 5 && !S.soft[t]) cand.push(['Planning coach', open + ' open tasks is a lot for one day. Switch to Soft day and keep only your top 3?', 'Turn on Soft day', 'soft', 'focus']);
+  if (!Object.keys(S.progs || {}).length) {
+    const pick = avg && avg < S.settings.sleepGoal ? ['sleep', 'sleep7'] : [0, 1, 2].some(i => waterOn(addDays(t, -i - 1)) < goalFor(t)) ? ['hydra', 'water7'] : ['daily', 'fresh5'];
+    const d = progDef(pick.join(':'));
+    if (d) cand.push([COACHES.find(x => x.id === pick[0]).name + ' coach', 'Try the ' + d[1] + ': one small step a day lands in your plan, and you get a star at the end.', 'Start it', 'progStart', pick[0], pick.join(':')]);
+  }
+  cand.push(['Your coach', 'You are on track today. Log last night’s sleep in Health so I can help with your energy.', 'Open Health', 'goHealth', 'daily']);
+  const zz = S.snooze || {}, c = cand.find(x => !(zz[x[3]] && zz[x[3]].until > t));
+  if (!c) return '';
   return `<section class="card" style="display:flex;flex-direction:column;gap:10px">
     <div class="row">${polaSvg(c[4] || 'daily', 52)}<div><h2 style="font-size:16px">${c[0]}</h2><span class="mut">suggests, you decide</span></div></div>
     <p style="margin:0;font-size:15px">${esc(c[1])}</p>
-    <div class="row" style="margin-top:auto"><button class="btn" data-act="${c[3]}" style="flex:1">${c[2]}</button>${ui.tab === 'Today' ? '<button class="chip" data-act="tab" data-v="Coaches">All coaches</button>' : ''}</div>
+    <div class="row" style="margin-top:auto"><button class="btn" data-act="${c[3]}" ${c[5] ? 'data-v="' + c[5] + '"' : ''} style="flex:1">${c[2]}</button><button class="chip" data-act="notNow" data-v="${c[3]}">Not now</button>${ui.tab === 'Today' ? '<button class="chip" data-act="tab" data-v="Coaches">All coaches</button>' : ''}</div>
   </section>`;
 }
 
@@ -664,7 +671,7 @@ function vCoach() {
 /* ---------- coaches ---------- */
 const CI = { moon: '<path d="M15.5 12.5A6.5 6.5 0 017.5 4.5a6.5 6.5 0 108 8z"/>', drop: '<path d="M10 2.5s-5 5.6-5 9a5 5 0 0010 0c0-3.4-5-9-5-9z"/>', coin: '<circle cx="10" cy="10" r="7"/><path d="M12.5 7.2A3.2 3.2 0 007.6 9.5M12.5 12.8a3.2 3.2 0 01-4.9-2.3M6 9h4.5M6 11h4.5"/>', book: '<path d="M3 4.5h5a2 2 0 012 2V16a1.5 1.5 0 00-1.5-1.5H3zM17 4.5h-5a2 2 0 00-2 2V16a1.5 1.5 0 011.5-1.5H17z"/>', talk: '<path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/><path d="M7 8.5h6M7 11h4"/>', cam: '<path d="M3 6.5h3l1.5-2h5l1.5 2h3v9.5H3z"/><circle cx="10" cy="11" r="2.8"/>', bell: '<path d="M2.5 8v4M5 6v8M15 6v8M17.5 8v4M5 10h10"/>', spark: '<path d="M10 2.5l1.6 5.4 5.4 1.6-5.4 1.6L10 16.5l-1.6-5.4L3 9.5l5.4-1.6z"/>', crown: '<path d="M3 15.5h14M4 14l-1-8 4.5 3.5L10 4l2.5 5.5L17 6l-1 8z"/>', sun: '<circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/>' };
 const POLA = {"daily": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><path d=\"M45 58q5-6 10 0M65 58q5-6 10 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M54 68q6 6 12 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><g transform=\"translate(100 10)\"><circle r=\"9\" fill=\"#FFD59E\"/><rect x=\"-1.2\" y=\"-17\" width=\"2.4\" height=\"5\" rx=\"1.2\" fill=\"#FFD59E\" transform=\"rotate(0)\"/><rect x=\"-1.2\" y=\"-17\" width=\"2.4\" height=\"5\" rx=\"1.2\" fill=\"#FFD59E\" transform=\"rotate(45)\"/><rect x=\"-1.2\" y=\"-17\" width=\"2.4\" height=\"5\" rx=\"1.2\" fill=\"#FFD59E\" transform=\"rotate(90)\"/><rect x=\"-1.2\" y=\"-17\" width=\"2.4\" height=\"5\" rx=\"1.2\" fill=\"#FFD59E\" transform=\"rotate(135)\"/><rect x=\"-1.2\" y=\"-17\" width=\"2.4\" height=\"5\" rx=\"1.2\" fill=\"#FFD59E\" transform=\"rotate(180)\"/><rect x=\"-1.2\" y=\"-17\" width=\"2.4\" height=\"5\" rx=\"1.2\" fill=\"#FFD59E\" transform=\"rotate(225)\"/><rect x=\"-1.2\" y=\"-17\" width=\"2.4\" height=\"5\" rx=\"1.2\" fill=\"#FFD59E\" transform=\"rotate(270)\"/><rect x=\"-1.2\" y=\"-17\" width=\"2.4\" height=\"5\" rx=\"1.2\" fill=\"#FFD59E\" transform=\"rotate(315)\"/><\/g>", "sleep": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><path d=\"M45 60q5 4 10 0M65 60q5 4 10 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M56 70h8\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M36 26C44 8 70 -2 104 -8C96 4 86 14 80 26Z\" fill=\"#D6B4FF\"/><path d=\"M34 24q26 -8 48 2\" stroke=\"#FFF3EA\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"104\" cy=\"-8\" r=\"7\" fill=\"#FFF3EA\"/><text x=\"92\" y=\"44\" font-size=\"16\" font-weight=\"800\" fill=\"#D6B4FF\" font-family=\"sans-serif\">z<\/text><text x=\"102\" y=\"30\" font-size=\"12\" font-weight=\"800\" fill=\"#D6B4FF\" font-family=\"sans-serif\">z<\/text>", "hydra": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><path d=\"M45 58q5-6 10 0M65 58q5-6 10 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M54 68q6 6 12 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M104 58s-10 11-10 18a10 10 0 0020 0c0-7-10-18-10-18z\" fill=\"#9ED8FF\"/><ellipse cx=\"100\" cy=\"76\" rx=\"2.5\" ry=\"4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"94\" cy=\"44\" r=\"3\" fill=\"none\" stroke=\"#9ED8FF\" stroke-width=\"1.5\"/><circle cx=\"104\" cy=\"38\" r=\"2\" fill=\"none\" stroke=\"#9ED8FF\" stroke-width=\"1.5\"/>", "money": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><path d=\"M45 58q5-6 10 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M65 59h10\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M53 67q7 8 14 0z\" fill=\"#5C0E1C\"/><circle cx=\"100\" cy=\"82\" r=\"15\" fill=\"#FFD59E\" stroke=\"#E0A84E\" stroke-width=\"2\"/><text x=\"100\" y=\"88\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"800\" fill=\"#7A4A10\" font-family=\"sans-serif\">€<\/text>", "focus": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"50\" cy=\"58\" r=\"3\" fill=\"#5C0E1C\"/><circle cx=\"70\" cy=\"58\" r=\"3\" fill=\"#5C0E1C\"/><circle cx=\"50\" cy=\"58\" r=\"9.5\" fill=\"rgba(255,255,255,.25)\" stroke=\"#5C0E1C\" stroke-width=\"2.5\"/><circle cx=\"70\" cy=\"58\" r=\"9.5\" fill=\"rgba(255,255,255,.25)\" stroke=\"#5C0E1C\" stroke-width=\"2.5\"/><path d=\"M59.5 58h1\" stroke=\"#5C0E1C\" stroke-width=\"2.5\"/><path d=\"M54 71q6 5 12 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><g transform=\"translate(86 80)\"><path d=\"M0 4q10-6 14 0v18q-4-6-14 0z\" fill=\"#F4C9D4\" stroke=\"#B0283F\" stroke-width=\"1.5\"/><path d=\"M28 4q-10-6-14 0v18q4-6 14 0z\" fill=\"#FFF3EA\" stroke=\"#B0283F\" stroke-width=\"1.5\"/><\/g>", "creator": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"50\" cy=\"58\" r=\"3.4\" fill=\"#5C0E1C\"/><circle cx=\"70\" cy=\"58\" r=\"3.4\" fill=\"#5C0E1C\"/><ellipse cx=\"60\" cy=\"70\" rx=\"4\" ry=\"4.5\" fill=\"#5C0E1C\"/><g transform=\"translate(84 78)\"><rect x=\"0\" y=\"4\" width=\"30\" height=\"20\" rx=\"5\" fill=\"#3A0E18\"/><rect x=\"8\" y=\"0\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#3A0E18\"/><circle cx=\"15\" cy=\"14\" r=\"6.5\" fill=\"#D6B4FF\" stroke=\"#FFF3EA\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"9\" r=\"1.6\" fill=\"#FF8FAB\"/><\/g>", "fitness": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><path d=\"M45 58q5-6 10 0M65 58q5-6 10 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M54 68q6 6 12 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><g transform=\"translate(84 86) rotate(-20)\"><rect x=\"0\" y=\"4\" width=\"30\" height=\"4\" rx=\"2\" fill=\"#6E5A5E\"/><rect x=\"-2\" y=\"-2\" width=\"7\" height=\"16\" rx=\"2\" fill=\"#FF8FAB\"/><rect x=\"25\" y=\"-2\" width=\"7\" height=\"16\" rx=\"2\" fill=\"#FF8FAB\"/><\/g><path d=\"M38 44q22 -10 44 0\" stroke=\"#FF8FAB\" stroke-width=\"7\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M40 43q20 -8 40 0\" stroke=\"#FFF3EA\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" fill=\"none\"/>", "glow": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><path d=\"M45 58q5-6 10 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M65 59h10\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M53 67q7 8 14 0z\" fill=\"#5C0E1C\"/><path d=\"M100 74l2 6 6 2-6 2-2 6-2-6-6-2 6-2z\" fill=\"#F4C9D4\"/><path d=\"M108 56l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z\" fill=\"#FFF3EA\"/><ellipse cx=\"46\" cy=\"14\" rx=\"13\" ry=\"8\" fill=\"#FF8FAB\" transform=\"rotate(-20 46 14)\"/><ellipse cx=\"74\" cy=\"14\" rx=\"13\" ry=\"8\" fill=\"#FF8FAB\" transform=\"rotate(20 74 14)\"/><circle cx=\"60\" cy=\"16\" r=\"6\" fill=\"#E85D82\"/><path d=\"M56 20l-6 14M64 20l6 14\" stroke=\"#FF8FAB\" stroke-width=\"4\" stroke-linecap=\"round\"/>", "win": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><path d=\"M45 58q5-6 10 0M65 58q5-6 10 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M54 68q6 6 12 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M38 26L42 4L52 16L60 0L68 16L78 4L82 26Z\" fill=\"#FFD59E\" stroke=\"#E0A84E\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><circle cx=\"60\" cy=\"18\" r=\"3\" fill=\"#FF3B6B\"/><circle cx=\"47\" cy=\"21\" r=\"2\" fill=\"#9ED8FF\"/><circle cx=\"73\" cy=\"21\" r=\"2\" fill=\"#D6B4FF\"/>", "german": "<path d=\"M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z\" fill=\"#FFF3EA\"/><circle cx=\"43\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><circle cx=\"77\" cy=\"68\" r=\"5.5\" fill=\"#FF8FAB\" opacity=\".75\"/><path d=\"M45 58q5-6 10 0M65 58q5-6 10 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M54 68q6 6 12 0\" fill=\"none\" stroke=\"#5C0E1C\" stroke-width=\"3\" stroke-linecap=\"round\"/><g transform=\"translate(90 78)\"><rect x=\"0\" y=\"0\" width=\"26\" height=\"18\" rx=\"6\" fill=\"#9ED8FF\"/><path d=\"M6 18l-2 6 7-6z\" fill=\"#9ED8FF\"/><text x=\"13\" y=\"13\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#1A3A55\" font-family=\"sans-serif\">Aa<\/text><\/g><path d=\"M30 16L60 4L90 16L60 28Z\" fill=\"#1A0207\" stroke=\"#3A0E18\" stroke-width=\"1\"/><path d=\"M44 21v9q16 8 32 0v-9\" fill=\"#2A0610\"/><path d=\"M60 16L86 20V38\" stroke=\"#FFD59E\" stroke-width=\"2\" fill=\"none\"/><rect x=\"83\" y=\"36\" width=\"6\" height=\"10\" rx=\"2\" fill=\"#FFD59E\"/><circle cx=\"60\" cy=\"16\" r=\"2.5\" fill=\"#FFD59E\"/>"};
-const polaSvg = (id, sz) => `<svg aria-hidden="true" viewBox="-10 -14 140 144" width="${sz}" height="${Math.round(sz * 1.03)}" style="flex:none;filter:drop-shadow(0 0 8px #FF7A98)">${POLA[id] || POLA.daily}</svg>`;
+const polaSvg = (id, sz) => `<span style="display:inline-flex;flex:none;border-radius:50%;background:radial-gradient(circle,rgba(255,120,160,.5) 0%,rgba(255,59,107,.2) 42%,rgba(255,59,107,0) 68%)"><svg aria-hidden="true" viewBox="-10 -14 140 144" width="${sz}" height="${Math.round(sz * 1.03)}" style="display:block">${POLA[id] || POLA.daily}</svg></span>`;
 const COACHES = [
   { id: 'daily', name: 'Daily coach', icon: 'sun', tier: 'free', ai: false, line: 'Gentle nudges from your own data, every day.', role: '' },
   { id: 'sleep', name: 'Sleep', icon: 'moon', tier: 'free', ai: true, line: 'Reads your sleep report and builds calm evening rituals.', role: 'a calm sleep coach. Use the sleep log, mood and evening tasks. Suggest bedtimes, wind-down tasks and small habits. No medical advice; if sleep problems sound serious, suggest seeing a doctor.', quick: ['Why am I tired?', 'Plan my evening', 'Make me a bedtime ritual'] },
@@ -679,6 +686,59 @@ const COACHES = [
 ];
 const TIERS = { free: { name: 'Free', price: '€0', ai: 20 }, plus: { name: 'Plus', price: '€5.99 / month', ai: 300 }, pro: { name: 'Pro', price: '€9.99 / month', ai: Infinity } };
 const RANK = { free: 0, plus: 1, pro: 2 };
+/* coach programs: one small step a day lands in Today's plan; finish all steps for a star */
+const PROGS = {
+  daily: [['fresh5', '5-day fresh start', 5, 'Plan tomorrow in 2 minutes', '21:30', 'Self', 'Two calm minutes every evening to set up tomorrow.']],
+  sleep: [['sleep7', '7-day sleep reset', 7, 'Phone away, lights low', '22:30', 'Health', 'A gentle wind-down every night for a week.'], ['bird14', '14-day early bird', 14, 'Lights out by 23:00', '23:00', 'Health', 'Two weeks of earlier nights, one night at a time.']],
+  hydra: [['water7', '7-day water glow', 7, 'Reach your water goal', '', 'Health', 'Hit your glasses every day. It ticks itself off when your glass is full.'], ['ritual14', '14-day glow ritual', 14, 'Evening skin care & vitamins', '21:00', 'Self', 'A tiny evening ritual that feels like a treat.']],
+  money: [['nospend7', '7 no-spend days', 7, 'No-spend day: only essentials', '', 'Self', 'Seven days with nothing extra. They don’t have to be in a row.'], ['save30', '30-day saver', 30, 'Put €2 aside', '', 'Self', '€2 a day adds up to €60 by the end.']],
+  focus: [['study14', '14-day study sprint', 14, '45-minute focus block', '10:00', 'Study', 'One deep focus block a day, no phone.']],
+  german: [['words21', '21 days of words', 21, 'Learn 5 new words', '08:30', 'Study', 'Five words a day, about 100 by the end.']],
+  creator: [['post14', '14-day posting streak', 14, 'Film or post one thing', '18:00', 'Work', 'Show up for your audience every day for two weeks.']],
+  fitness: [['pilates21', '21 days of pilates', 21, '20-minute pilates', '07:30', 'Health', 'Short daily sessions that fit around your calendar.']],
+  glow: [['routine14', '14-day glow routine', 14, 'Morning & evening routine', '08:00', 'Self', 'Your routine, every day, until it feels like you.']],
+  win: [['goal30', '30-day goal push', 30, 'One step toward your big goal', '09:00', 'Work', 'Thirty small steps. That is how big goals happen.']]
+};
+const progDef = key => { const [cid, pid] = key.split(':'); return (PROGS[cid] || []).find(x => x[0] === pid); };
+const progDone = key => S.tasks.filter(x => x.prog === key && x.done).length;
+function syncProgs() {
+  if (!S.progs) S.progs = {}; const t = today(); let ch = false;
+  Object.entries(S.progs).forEach(([cid, pr]) => {
+    const key = cid + ':' + pr.p, d = progDef(key); if (!d) return;
+    const n = progDone(key);
+    if (n < d[2] && pr.last !== t) { pr.last = t; ch = true; S.tasks.push({ id: uid(), title: d[3] + ' · ' + (n + 1) + '/' + d[2], date: t, time: d[4], tag: d[5], done: false, prog: key }); }
+    if (pr.p === 'water7') { const tk = S.tasks.find(x => x.prog === key && x.date === t && !x.done); if (tk && waterOn(t) >= goalFor(t)) { tk.done = true; ch = true; } }
+  });
+  return ch;
+}
+function checkProgs(celebrate) {
+  if (!S.progs) return; S.progWon = S.progWon || [];
+  Object.entries(S.progs).forEach(([cid, pr]) => {
+    const key = cid + ':' + pr.p, d = progDef(key); if (!d || progDone(key) < d[2]) return;
+    S.progWon.push({ k: key, name: d[1], d: today() }); delete S.progs[cid];
+    if (celebrate) ui.celeQ.push({ type: 'star', name: d[1], desc: 'You finished all ' + d[2] + ' steps.' });
+  });
+  if (celebrate && ui.celeQ.length && !$('#cele').classList.contains('open')) showCele();
+}
+function vProgs(c) {
+  const list = PROGS[c.id] || [], pr = S.progs && S.progs[c.id];
+  if (pr) {
+    const key = c.id + ':' + pr.p, d = progDef(key); if (!d) return '';
+    const n = progDone(key), tk = S.tasks.find(x => x.prog === key && x.date === today());
+    return `<div style="display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:20px;background:radial-gradient(120% 140% at 0% 0%,rgba(255,213,158,.16),rgba(255,213,158,0) 60%),rgba(255,240,232,.06);border:1px solid rgba(255,213,158,.45)">
+      <div class="between"><b>${esc(d[1])}</b><span class="mut">${n} of ${d[2]} done</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">${[...Array(d[2])].map((_, i) => `<span style="width:${d[2] > 14 ? 12 : 18}px;height:${d[2] > 14 ? 12 : 18}px;border-radius:50%;${i < n ? 'background:#FFD59E;box-shadow:0 0 8px rgba(255,213,158,.8)' : 'border:1.5px dashed rgba(255,213,158,.5)'}"></span>`).join('')}</div>
+      <span style="font-size:14px">Today: <b>${esc(d[3])}</b> ${tk && tk.done ? '· done ✦' : '· it’s in your plan'}</span>
+      <div class="row"><button class="chip" data-act="tab" data-v="Today">See today’s plan</button><button class="chip" data-act="progStop" data-v="${c.id}">Stop program</button></div>
+    </div>`;
+  }
+  if (!list.length) return '';
+  return `<div style="display:flex;flex-direction:column;gap:8px"><b style="font-size:14px">Programs <span class="mut" style="font-weight:500">· one small step a day, a star at the end</span></b>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px">${list.map(x => `<div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:18px;background:rgba(255,240,232,.06);border:1px solid var(--line)">
+      <div class="between"><b style="font-size:15px">${esc(x[1])}</b><span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,213,158,.2);color:#FFD59E">${x[2]} days</span></div>
+      <span class="mut" style="font-size:13px">${esc(x[6])}</span>
+      <button class="btn" data-act="progStart" data-v="${c.id}:${x[0]}" style="margin-top:4px">Start</button></div>`).join('')}</div></div>`;
+}
 const unlocked = c => RANK[S.plan || 'free'] >= RANK[c.tier];
 const coachIcon = (c, sz) => `<svg aria-hidden="true" width="${sz}" height="${sz}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${CI[c.icon]}</svg>`;
 const aiUsed = () => (S.aiUse || {})[monthKey(today())] || 0;
@@ -696,7 +756,8 @@ function dataSummary() {
     habits: S.habits.map(h => h.name + ': ' + wk.filter(d => h.log && h.log[d]).length + '/7'),
     budget_month: S.settings.budget, spent_by_category: CATS.reduce((o, c) => (o[c] = Math.round(mx.filter(x => x.cat === c).reduce((a, x) => a + x.amount, 0)), o), {}), no_spend_days_month: Object.keys(S.noSpend).filter(d => monthKey(d) === mk && isNoSpend(d)).length,
     goals: S.goals.map(g => g.title + (g.deadline ? ' by ' + g.deadline : '') + ' steps: ' + g.ms.map(m => m.t + (m.done ? ' ✓' : '')).join(', ')),
-    focus_sessions_week: wk.reduce((a, d) => a + (S.focus[d] || 0), 0), streak_days: streak()
+    focus_sessions_week: wk.reduce((a, d) => a + (S.focus[d] || 0), 0), streak_days: streak(),
+    programs: Object.entries(S.progs || {}).map(([cid, pr]) => { const k = cid + ':' + pr.p, d = progDef(k); return d ? d[1] + ': ' + progDone(k) + '/' + d[2] + ' steps done' : ''; }).filter(Boolean)
   });
 }
 function insight(id) {
@@ -737,7 +798,7 @@ async function askCoach(c, text) {
     chat.push({ r: 'c', t: String((r && r.reply) || 'Here is what I suggest.').slice(0, 1200), a: acts });
   } catch (e) {
     if (e && e.code === 'not_granted') sampleFn = null;
-    chat.push({ r: 'c', t: e && e.code === 'limit' ? 'You have used all ' + (e.limit || lim) + ' AI messages on your plan this month. Upgrade below for more, or wait until next month.' : e && e.code === 'rate_limited' ? 'Too many questions at once. Try again in a minute.' : 'I could not answer right now. ' + insight(c.id) });
+    chat.push({ r: 'c', t: e && e.code === 'limit' ? (e.reason === 'tokens' ? 'You have used this month’s AI on the ' + TIERS[S.plan || 'free'].name + ' plan. Upgrade below for more, or wait until next month.' : 'You have used all ' + (e.limit || lim) + ' AI messages on your plan this month. Upgrade below for more, or wait until next month.') : e && e.code === 'rate_limited' ? 'Too many questions at once. Try again in a minute.' : 'I could not answer right now. ' + insight(c.id) });
   }
   if (chat.length > 40) chat.splice(0, chat.length - 40);
   ui.coachBusy = false; commit();
@@ -764,13 +825,14 @@ function vCoaches() {
     panel = `<section class="card wide" style="display:flex;flex-direction:column;gap:12px;grid-column:1/-1">
       <div class="between"><div class="row" style="gap:12px">${polaSvg(c.id, 64)}<div><h2 style="font-size:20px">${c.name} <span class="s">coach</span></h2><span class="mut">${c.line}</span></div></div><button class="chip" data-act="coachClose">All coaches</button></div>
       <p class="tip" style="background:rgba(255,143,171,.14);border:1px solid rgba(255,143,171,.35)"><b>This week · </b>${esc(insight(c.id))}</p>
+      ${vProgs(c)}
       ${c.ai ? `<div id="chatBox" style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding:4px">
         ${chat.length ? chat.map((m, mi) => m.r === 'u' ? `<div style="align-self:flex-end;max-width:80%;padding:10px 14px;border-radius:18px 18px 4px 18px;background:var(--cream);color:var(--wine);font-size:15px">${esc(m.t)}</div>` : `<div style="align-self:flex-start;max-width:85%;display:flex;flex-direction:column;gap:8px"><div style="padding:10px 14px;border-radius:18px 18px 18px 4px;background:rgba(255,240,232,.1);border:1px solid var(--line);font-size:15px;white-space:pre-line">${esc(m.t)}</div>${(m.a || []).map((a, ai) => `<div class="item" style="min-height:44px;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;font-size:14px"><b>${a.type === 'task' ? 'Add to plan' : a.type === 'habit' ? 'New habit' : 'Water'}:</b> ${esc(a.type === 'water' ? '+' + a.n + ' glass' + (a.n > 1 ? 'es' : '') : a.title)}${a.type === 'task' ? ' <span class="mut">· ' + esc(fmtD(a.date)) + (a.time ? ' ' + a.time : '') + '</span>' : ''}</span>${a.st === 'p' ? `<button class="btn" style="min-height:36px;padding:0 14px" data-act="coachDo" data-v="${mi}:${ai}">Approve</button><button class="chip" style="min-height:36px" data-act="coachSkip" data-v="${mi}:${ai}">Not now</button>` : `<span class="mut">${a.st === 'y' ? '✓ added' : 'skipped'}</span>`}</div>`).join('')}</div>`).join('') : `<div class="empty">Ask anything, or tap a question below. ${c.name} sees your planner data and suggests actions you can approve.</div>`}
         ${ui.coachBusy ? '<div class="mut" style="padding:6px 4px">Thinking…</div>' : ''}
       </div>
       <div class="row">${c.quick.map(q => `<button class="chip" data-act="coachQ" data-v="${esc(q)}" style="min-height:38px;font-size:13px">${esc(q)}</button>`).join('')}</div>
       <form class="row" data-form="coachMsg"><input class="in" name="m" id="coachIn" autocomplete="off" aria-label="Message to ${c.name}" placeholder="Write to your ${c.name} coach…" style="flex:1" required><button class="btn" type="submit" ${ui.coachBusy ? 'disabled' : ''}>Send</button></form>
-      <span class="mut">${T.ai === Infinity ? 'Unlimited AI messages on Pro.' : aiUsed() + ' of ' + T.ai + ' AI messages used this month on ' + T.name + '.'}</span>` : `<div style="display:flex;flex-direction:column;gap:8px">${vCoach()}</div><span class="mut">Daily coach is free forever and needs no AI: it reads your data and suggests one next step.</span>`}
+      <span class="mut">${(T.ai === Infinity ? 'Unlimited AI messages on Pro.' : aiUsed() + ' of ' + T.ai + ' AI messages used this month on ' + T.name + '.') + (ui.acc && ui.acc.tokens_limit ? ' ' + Math.min(100, Math.round(100 * (ui.acc.tokens_used || 0) / ui.acc.tokens_limit)) + '% of this month’s AI used.' : '')}</span>` : `<div style="display:flex;flex-direction:column;gap:8px">${vCoach()}</div><span class="mut">Daily coach is free forever and needs no AI: it reads your data and suggests one next step.</span>`}
     </section>`;
   }
   return `<div class="grid">
@@ -778,7 +840,7 @@ function vCoaches() {
   <section class="card wide" style="display:flex;flex-direction:column;gap:12px;grid-column:1/-1">
     <div class="between"><h2>Your <span class="s">coaches</span></h2><span class="mut">Plan: <b style="color:var(--ink)">${T.name}</b> · coaches suggest, you decide</span></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">${COACHES.map(x => { const on = unlocked(x); return `<button data-act="${on ? 'coachOpen' : 'coachLocked'}" data-v="${x.id}" style="text-align:left;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;${ui.coach === x.id ? 'background:rgba(255,240,232,.14);border:1px solid var(--blush);box-shadow:0 0 20px rgba(255,143,171,.35)' : on ? 'background:rgba(255,240,232,.06);border:1px solid var(--line)' : 'background:rgba(30,2,10,.35);border:1px dashed var(--line)'}">
-      <span class="between"><span style="${on ? '' : 'opacity:.55;filter:grayscale(.4)'}">${polaSvg(x.id, 58)}</span><span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;${x.tier === 'free' ? 'background:rgba(255,240,232,.12)' : x.tier === 'plus' ? 'background:var(--blush);color:var(--wine)' : 'background:#FFD59E;color:var(--wine)'}">${on ? (x.tier === 'free' ? 'Free' : 'Unlocked') : '<svg aria-hidden="true" width="10" height="11" viewBox="0 0 10 11" fill="none" stroke="currentColor" stroke-width="1.4" style="vertical-align:-1px;margin-right:3px"><rect x="1" y="4.8" width="8" height="5.5" rx="1.5"/><path d="M3 4.8V3.3a2 2 0 014 0v1.5"/></svg>' + TIERS[x.tier].name}</span></span>
+      <span class="between"><span style="${on ? '' : 'opacity:.6'}">${polaSvg(x.id, 58)}</span><span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;${x.tier === 'free' ? 'background:rgba(255,240,232,.12)' : x.tier === 'plus' ? 'background:var(--blush);color:var(--wine)' : 'background:#FFD59E;color:var(--wine)'}">${on ? (x.tier === 'free' ? 'Free' : 'Unlocked') : '<svg aria-hidden="true" width="10" height="11" viewBox="0 0 10 11" fill="none" stroke="currentColor" stroke-width="1.4" style="vertical-align:-1px;margin-right:3px"><rect x="1" y="4.8" width="8" height="5.5" rx="1.5"/><path d="M3 4.8V3.3a2 2 0 014 0v1.5"/></svg>' + TIERS[x.tier].name}</span></span>
       <b style="font-size:15px;${on ? '' : 'color:var(--mut)'}">${x.name}</b><span class="mut" style="font-size:12.5px">${x.line}</span></button>`; }).join('')}</div>
   </section>
 
@@ -978,6 +1040,7 @@ function vWrapped() {
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${Object.keys(MEDALS).map(k => { const all = (S.medals || []).filter(m => m.k === k), wk = all.filter(m => m.d >= addDays(today(), -6)).length; return `<div style="padding:12px 14px;border-radius:18px;display:flex;gap:12px;align-items:center;${all.length ? 'background:radial-gradient(120% 120% at 0% 0%,' + MEDALS[k][1] + '22,rgba(40,4,14,.55) 60%);border:1px solid ' + MEDALS[k][1] + '66;box-shadow:0 0 18px ' + MEDALS[k][1] + '22' : 'border:1px dashed var(--line);opacity:.5'}"><span style="${all.length ? '' : 'opacity:.55'}">${medalSvg(MEDALS[k][1], 30)}</span><span><b style="font-size:13px;display:block">${MEDALS[k][0]}</b><span class="mut" style="font-size:12px">×${all.length}${wk ? ' · ' + wk + ' this week' : ''}</span></span></div>`; }).join('')}</div>
     <h2 style="margin-top:8px">Your <span class="s">stars</span></h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">${STARS.map(s => { const on = S.stars && S.stars[s[0]]; return `<div style="padding:10px 12px;border-radius:14px;display:flex;gap:8px;align-items:flex-start;${on ? 'background:rgba(244,201,212,.16);border:1px solid var(--blush);box-shadow:0 0 14px rgba(255,143,171,.25)' : 'border:1px dashed var(--line);color:var(--mut)'}"><svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true" style="flex:none;margin-top:2px;${on ? 'filter:drop-shadow(0 0 4px #FF7A98)' : 'opacity:.35'}"><path d="${STAR}" fill="#FFF3EA"/></svg><span><b style="font-size:13px;display:block">${s[1]}</b><span style="font-size:12px;opacity:.85">${s[2]}</span></span></div>`; }).join('')}</div>
+    ${(S.progWon || []).length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">${S.progWon.map(w => `<div style="padding:10px 12px;border-radius:14px;display:flex;gap:8px;align-items:flex-start;background:rgba(255,213,158,.14);border:1px solid rgba(255,213,158,.6);box-shadow:0 0 14px rgba(255,213,158,.25)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 12 12" style="flex:none;margin-top:2px"><path d="${STAR}" fill="#FFD59E"/></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:13px">${esc(w.name)}</b><span class="mut" style="font-size:11.5px">Program finished · ${fmtD(w.d)}</span></span></div>`).join('')}`+'</div>' : ''}
   </section>
   </div>`;
 }
@@ -986,6 +1049,7 @@ const TABS = ['Today', 'Planner', 'Health', 'Money', 'Goals', 'Coaches', 'Wrappe
 const TI = { Today: '<circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/>', Planner: '<rect x="3" y="4" width="14" height="13" rx="3"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/>', Health: '<path d="M10 16.5s-6.5-3.8-6.5-8.3A3.6 3.6 0 0110 6a3.6 3.6 0 016.5 2.2c0 4.5-6.5 8.3-6.5 8.3z"/>', Money: '<circle cx="10" cy="10" r="7"/><path d="M12.5 7.2A3.2 3.2 0 007.6 9.5M12.5 12.8a3.2 3.2 0 01-4.9-2.3M6 9h4.5M6 11h4.5"/>', Goals: '<path d="M5 17.5V3M5 3.5h9.5l-2 3 2 3H5"/>', Coaches: '<path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/><path d="M10 6.6l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>', Wrapped: '<path d="M10 2.5l1.6 5.4 5.4 1.6-5.4 1.6L10 16.5l-1.6-5.4L3 9.5l5.4-1.6z"/>' };
 function render() {
   if (!TABS.includes(ui.tab)) ui.tab = 'Today';
+  if (syncProgs()) save();
   const h = new Date().getHours(), nm = S.settings.name || ui.acct, t = today();
   $('#greet').innerHTML = esc((h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + nm : '')) + '<span style="color:var(--blush);text-shadow:0 0 12px #FF7A98">.</span>';
   const open = tasksOn(t).filter(x => !x.done).length;
@@ -1201,6 +1265,9 @@ const A = {
   exportIcs: () => exportIcs(),
   coachOpen: d => { ui.coach = d.v; render(); window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); const b = $('#chatBox'); if (b) b.scrollTop = b.scrollHeight; },
   coachClose: () => { ui.coach = null; render(); },
+  progStart: d => { const [cid, pid] = d.v.split(':'), c = COACHES.find(x => x.id === cid); if (c && !unlocked(c)) { ui.tab = 'Coaches'; render(); toast('This coach is part of ' + TIERS[c.tier].name + '.'); return; } const df = progDef(d.v); if (!df) return; S.progs = S.progs || {}; S.progs[cid] = { p: pid, start: today() }; commit(); toast(df[1] + ' started. Today’s step is in your plan.'); },
+  progStop: d => { if (!confirm('Stop this program? Steps you finished stay in your plan.')) return; delete S.progs[d.v]; commit(); toast('Program stopped.'); },
+  notNow: d => { const t = today(); S.snooze = S.snooze || {}; const z = S.snooze[d.v] || {}; z.n = z.last && z.last >= addDays(t, -7) ? (z.n || 0) + 1 : 1; z.last = t; z.until = addDays(t, z.n >= 2 ? 7 : 1); S.snooze[d.v] = z; commit(); toast(z.n >= 2 ? 'Got it. No more of these for a week.' : 'Okay, not today.'); },
   coachLocked: d => { const c = COACHES.find(x => x.id === d.v); toast(c.name + ' is part of ' + TIERS[c.tier].name + (ui.web ? '. See the plans below.' : '. Try it with the demo button below.')); const p = document.querySelectorAll('[data-act=planSet]'); if (p.length) p[p.length - 1].scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); },
   coachQ: d => { const c = COACHES.find(x => x.id === ui.coach); if (c) askCoach(c, d.v); },
   coachDo: d => { const [mi, ai] = d.v.split(':').map(Number), m = S.chats[ui.coach][mi], a = m && m.a && m.a[ai]; if (!a || a.st !== 'p') return; if (a.type === 'task') S.tasks.push({ id: uid(), title: a.title, date: a.date, time: a.time, tag: 'Self', done: false }); else if (a.type === 'habit') S.habits.push({ id: uid(), name: a.title, log: {} }); else S.water[today()] = waterOn(today()) + a.n; a.st = 'y'; toast('Added'); commit(); },
@@ -1662,9 +1729,10 @@ async function webMode() {
     const r = await authed('/api/ai', { prompt, kind: /^You turn one message/.test(prompt) ? 'parse' : 'coach' });
     if (r.status === 503 || r.status === 404 || r.status === 401) { const e = new Error('off'); e.code = 'not_granted'; throw e; }
     if (r.status === 429) { const e = new Error('rate'); e.code = 'rate_limited'; throw e; }
-    if (r.status === 402) { const d = await r.json().catch(() => ({})); const e = new Error('limit'); e.code = 'limit'; e.limit = d.limit; throw e; }
+    if (r.status === 402) { const d = await r.json().catch(() => ({})); const e = new Error('limit'); e.code = 'limit'; e.limit = d.limit; e.reason = d.reason; throw e; }
     if (!r.ok) throw new Error('ai ' + r.status);
-    const out = await r.json(), used = +r.headers.get('X-AI-Used');
+    const out = await r.json(), used = +r.headers.get('X-AI-Used'), tu = +r.headers.get('X-AI-Tokens-Used');
+    if (tu && ui.acc) ui.acc.tokens_used = tu;
     if (out && typeof out === 'object' && used && !/^You turn one message/.test(prompt)) Object.defineProperty(out, '__used', { value: used });
     return out;
   } };
