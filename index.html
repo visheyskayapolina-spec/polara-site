@@ -129,7 +129,7 @@ header[style*="max-width: 1240px"]{position:sticky;top:0;z-index:55;background:l
 <a href="#pricing" style="text-decoration: none">Pricing</a>
 <a href="#faq" style="text-decoration: none">FAQ</a>
 </nav>
-<a class="btn" href="/waitlist" style="min-height: 44px; padding: 0 20px; font-size: 14px">Join the waitlist</a>
+<a class="btn" href="/app" style="min-height: 44px; padding: 0 20px; font-size: 14px">Open Polara</a>
 </header>
 
 <!-- HERO -->
@@ -141,7 +141,7 @@ header[style*="max-width: 1240px"]{position:sticky;top:0;z-index:55;background:l
 <h1 style="margin: 0; font-size: clamp(38px, 5vw, 60px); line-height: 1.04; font-weight: 800; letter-spacing: -0.035em">The planner that <span class="s" style="font-size: 1.25em">glows</span> with you.</h1>
 <p style="margin: 0; font-size: 19px; line-height: 1.55; color: rgba(255,243,234,.84); max-width: 560px">Just say what is happening and your day plans itself. Tasks, water, sleep, vitamins, money and gentle AI coaches, in one place that cheers you on.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a class="btn" href="/waitlist">Become a founding member · €49</a>
+<a class="btn" href="/app?buy=founding">Become a founding member · €49</a>
 <a class="ghost" href="#demo">See it in action</a>
 </div>
 <span style="font-size: 14px; color: rgba(255,243,234,.76)">Free plan forever · No other subscription needed · iPhone, Android, Mac &amp; Windows</span>
@@ -543,11 +543,11 @@ header[style*="max-width: 1240px"]{position:sticky;top:0;z-index:55;background:l
 <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px">
 <b style="font-size: 24px">Founding member</b>
 <span style="font-size: 16px; color: rgba(255,243,234,.86)">The planner forever, one full year of Pro with every coach, and a founding star on your profile. Only 200 spots.</span>
-<span style="font-size: 14px; font-weight: 700; color: #F4C9D4">Opens December 31</span>
+<span style="font-size: 14px; font-weight: 700; color: #F4C9D4">Open now · first 200 only</span>
 </div>
 <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
 <span style="font-size: 44px; font-weight: 800; letter-spacing: -0.04em">€49 <span style="font-size: 15px; font-weight: 600; color: rgba(255,243,234,.78)">once</span></span>
-<a class="btn" href="/waitlist">Claim my spot</a>
+<a class="btn" href="/app?buy=founding">Claim my spot</a>
 </div>
 </div>
 
@@ -560,7 +560,7 @@ header[style*="max-width: 1240px"]{position:sticky;top:0;z-index:55;background:l
 <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45">
 <sc-for list="{{p.feats}}" as="f" hint-placeholder-count="4"><li>{{f}}</li></sc-for>
 </ul>
-<a href="/waitlist" style="{{p.cta}}">{{p.btn}}</a>
+<a href="{{p.href}}" style="{{p.cta}}">{{p.btn}}</a>
 </div>
 </sc-for>
 </div>
@@ -583,7 +583,7 @@ header[style*="max-width: 1240px"]{position:sticky;top:0;z-index:55;background:l
 <svg class="float" width="110" height="110" aria-hidden="true" style="filter: drop-shadow(0 0 16px #FF7A98) drop-shadow(0 0 40px #FF3B6B)"><use href="#pola"></use></svg>
 <p class="neon" style="margin: 0; font-size: clamp(64px, 10vw, 140px); line-height: 1">Born to win</p>
 <p style="margin: 0; font-size: 20px; color: rgba(255,243,234,.86); max-width: 560px">Your 2027 starts with one glowing day. Let’s plan it together.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center"><a class="btn" href="/waitlist">Become a founding member</a><a class="ghost" href="/waitlist">Join the waitlist</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center"><a class="btn" href="/app?buy=founding">Become a founding member</a><a class="ghost" href="/app">Start free</a></div>
 </section>
 
 <footer style="border-top: 1px solid rgba(255,230,220,.14); background: rgba(30,2,8,.45)">
@@ -653,7 +653,7 @@ class Component extends DCLogic {
     const end = Date.parse(this.props.deadline ?? '2026-12-31T00:00:00+01:00') || 0;
     const ms = Math.max(0, end - S.now);
     const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
-    const countdown = ms ? 'Polara opens in ' + d + 'd ' + h + 'h ' + m + 'm' : 'Polara opens today ✦';
+    const countdown = 'Polara is open ✦ Start your 2027';
     const T = ['Just say it', 'Daily glow', 'Soft day', 'Stars & medals', 'Sleep report', 'Water ritual', 'Vitamins', 'No-spend days', 'Focus mode', 'iPhone Calendar', 'AI coaches', 'Weekly Wrapped'];
     const ticker = T.concat(T);
     const tagC = { Task: '#F2C6D0', Water: '#9ED8FF', Money: '#FFD59E', 'Self-care': '#EBC2CC', Plan: '#D6B4FF', 'Soft day': '#F4C9D4', Medal: '#FFD59E' };
@@ -675,9 +675,9 @@ class Component extends DCLogic {
     const box = best => 'display: flex; flex-direction: column; gap: 12px; padding: 26px; border-radius: 28px; box-sizing: border-box; ' + (best ? 'background: rgba(90,12,30,.7); border: 1px solid #F4C9D4; box-shadow: 0 0 40px rgba(255,90,130,.3)' : 'background: rgba(58,6,18,.55); border: 1px solid rgba(255,230,220,.2)');
     const cta = main => 'margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px; font-weight: 700; text-decoration: none; ' + (main ? 'background: #F6E7DC; color: #5C0E1C; box-shadow: 0 0 22px rgba(255,150,180,.45)' : 'border: 1px solid rgba(255,230,220,.3); color: #FFF3EA');
     const plans = [
-      { name: 'Free', price: '€0', per: 'forever', sub: '', best: false, feats: ['Planner, calendar & iPhone export', 'All trackers, stars & medals', 'Daily, Sleep, Hydration & Money coaches', '20 AI messages a month'], btn: 'Start free', box: box(false), cta: cta(false) },
-      { name: 'Plus', price: y ? '€39' : '€5.99', per: y ? '/ year' : '/ month', sub: y ? 'That is €3.25 a month' : 'or €39 a year', best: true, feats: ['Everything in Free', 'Focus & study, Languages, Creator, Fitness', '300 AI messages a month', 'Weekly coach reports'], btn: 'Get Plus', box: box(true), cta: cta(true) },
-      { name: 'Pro', price: y ? '€79' : '€9.99', per: y ? '/ year' : '/ month', sub: y ? 'That is €6.58 a month' : 'or €79 a year', best: false, feats: ['Everything in Plus', 'Glow-up and Born to win coaches', 'Unlimited AI messages', 'Wrapped themes'], btn: 'Get Pro', box: box(false), cta: cta(false) }
+      { name: 'Free', price: '€0', per: 'forever', sub: '', best: false, feats: ['Planner, calendar & iPhone export', 'All trackers, stars & medals', 'Daily, Sleep, Hydration & Money coaches', '20 AI messages a month'], btn: 'Start free', href: '/app', box: box(false), cta: cta(false) },
+      { name: 'Plus', price: y ? '€39' : '€5.99', per: y ? '/ year' : '/ month', sub: y ? 'That is €3.25 a month' : 'or €39 a year', best: true, feats: ['Everything in Free', 'Focus & study, Languages, Creator, Fitness', '300 AI messages a month', 'Weekly coach reports'], btn: 'Get Plus', href: '/app?buy=plus_' + (y ? 'year' : 'month'), box: box(true), cta: cta(true) },
+      { name: 'Pro', price: y ? '€79' : '€9.99', per: y ? '/ year' : '/ month', sub: y ? 'That is €6.58 a month' : 'or €79 a year', best: false, feats: ['Everything in Plus', 'Glow-up and Born to win coaches', 'Unlimited AI messages', 'Wrapped themes'], btn: 'Get Pro', href: '/app?buy=pro_' + (y ? 'year' : 'month'), box: box(false), cta: cta(false) }
     ];
     const seg = on => 'min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; font-size: 14px; font-weight: 700; ' + (on ? 'background: #F6E7DC; color: #5C0E1C' : 'background: transparent; color: #FFF3EA');
     const F = [
@@ -686,7 +686,7 @@ class Component extends DCLogic {
       ['What do the AI coaches actually do?', 'They read your planner (sleep, water, spending, tasks and goals) and suggest a concrete next step. Nothing changes until you tap Approve.'],
       ['Is my data private?', 'Your planner is yours. We never sell your data, and you can delete everything from Settings at any time.'],
       ['Can I cancel anytime?', 'Yes. Cancel from your account in two taps. You keep your plan until the end of the period you paid for.'],
-      ['What is the Founding member offer?', 'A one-time €49 for the planner forever plus one full year of Pro with every coach. It is limited to the first 200 people and opens on December 31.']
+      ['What is the Founding member offer?', 'A one-time €49 for the planner forever plus one full year of Pro with every coach. It is limited to the first 200 people and it is open now.']
     ];
     const faqs = F.map((x, i) => ({ q: x[0], a: x[1], open: S.faq === i, toggle: () => this.setState({ faq: S.faq === i ? -1 : i }), icon: 'flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(255,240,232,.1); transition: transform .3s; transform: rotate(' + (S.faq === i ? '45' : '0') + 'deg)' }));
     return {

@@ -47,6 +47,9 @@ button[disabled]{opacity:.6}
 .done{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .done .big{font-size:24px;font-weight:800}
 .done .num{font-family:'Pinyon Script',cursive;font-size:64px;line-height:1;color:#FFF3EA;text-shadow:0 0 18px #FF8FAB,0 0 40px #FF3B6B}
+.go,.go2{min-height:54px;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:16px;font-weight:800;text-decoration:none;text-align:center;padding:0 18px}
+.go{background:#F6E7DC;color:#5C0E1C;box-shadow:0 0 26px rgba(255,150,180,.5)}
+.go2{border:1px solid rgba(255,230,220,.4);color:#FFF3EA}
 .links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .links a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;border:1px solid rgba(255,230,220,.3);color:#FFF3EA;text-decoration:none;font-weight:700;font-size:14px}
 .foot{font-size:12px;color:rgba(255,243,234,.55)}
@@ -84,47 +87,24 @@ button[disabled]{opacity:.6}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a class="logo" href="/">Polara<sup>✦</sup></a><span class="pill">Dec 31</span></div>
+  <div class="top"><a class="logo" href="/">Polara<sup>✦</sup></a><span class="pill">Open ✦</span></div>
   <p class="neon" aria-hidden="true">Born to win</p>
   <svg class="pola" viewBox="-10 -14 140 144" aria-hidden="true"><path d="M60 4C66 40 80 54 116 60C80 66 66 80 60 116C54 80 40 66 4 60C40 54 54 40 60 4Z" fill="#FFF3EA"/><circle cx="43" cy="68" r="5.5" fill="#FF8FAB" opacity=".75"/><circle cx="77" cy="68" r="5.5" fill="#FF8FAB" opacity=".75"/><path d="M45 58q5-6 10 0M65 58q5-6 10 0" fill="none" stroke="#5C0E1C" stroke-width="3" stroke-linecap="round"/><path d="M54 68q6 6 12 0" fill="none" stroke="#5C0E1C" stroke-width="3" stroke-linecap="round"/><path d="M38 26L42 4L52 16L60 0L68 16L78 4L82 26Z" fill="#FFD59E" stroke="#E0A84E" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="18" r="3" fill="#FF3B6B"/><circle cx="47" cy="21" r="2" fill="#9ED8FF"/><circle cx="73" cy="21" r="2" fill="#D6B4FF"/></svg>
-  <h1>Your <em>2027</em> starts here</h1>
-  <div class="timer" role="timer" aria-label="Countdown to December 31">
-    <div class="tl" id="tl">Polara opens in</div>
-    <div class="tg">
-      <div class="tu"><span class="tn" id="td">00</span><span class="tk">days</span></div><span class="tc" aria-hidden="true">:</span>
-      <div class="tu"><span class="tn" id="th">00</span><span class="tk">hours</span></div><span class="tc" aria-hidden="true">:</span>
-      <div class="tu"><span class="tn" id="tm">00</span><span class="tk">min</span></div><span class="tc" aria-hidden="true">:</span>
-      <div class="tu sec"><span class="tn" id="ts">00</span><span class="tk">sec</span></div>
-    </div>
-  </div>
-
+  <h1>Your <em>2027</em> starts now</h1>
   <div class="get">
-    <div class="gh">Join the waitlist and you get first</div>
+    <div class="gh">Polara is open ✦</div>
     <ul class="perks">
-      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#F4C9D4"/></svg><span><b>Early access</b>: you get in before everyone else</span></li>
-      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#FFD59E"/></svg><span><b>Founding member price</b>: €49 once for the planner forever plus a full year of Pro <span class="soon">first 200 only</span></span></li>
-      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#D6B4FF"/></svg><span><b>Every AI coach</b>: sleep, money, focus, languages, glow-up</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#F4C9D4"/></svg><span><b>Free plan forever</b>: the planner, all trackers and 4 AI coaches</span></li>
+      <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#FFD59E"/></svg><span><b>Founding member</b>: €49 once for the planner forever plus a full year of Pro <span class="soon">first 200 only</span></span></li>
       <li><svg width="22" height="22" viewBox="0 0 12 12"><path d="M6 0L7.2 4.8L12 6L7.2 7.2L6 12L4.8 7.2L0 6L4.8 4.8Z" fill="#9ED8FF"/></svg><span><b>No ChatGPT or Claude subscription</b> needed</span></li>
     </ul>
   </div>
-  <p class="sub">Polara is the planner I built for the year I want: just say your day, and Pola turns it into a plan that glows.</p>
+  <p class="sub">Sign in with your email, add Polara to your Home Screen and start your 2027 today.</p>
 
-  <div class="card">
-    <form id="f" novalidate>
-      <label class="f" for="email">Your email</label>
-      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
-      <label class="f" for="ig">Instagram (optional)</label>
-      <input id="ig" type="text" autocomplete="off" autocapitalize="off" placeholder="@yourname">
-      <label class="chk"><input id="ok" type="checkbox" required><span>Email me when Polara opens and about the founding member offer. You can unsubscribe at any time. <a href="/privacy">Privacy</a></span></label>
-      <p class="err" id="err" role="alert"></p>
-      <button id="btn" type="submit">Join the 2027 waitlist</button>
-    </form>
-    <div class="done" id="done" aria-live="polite">
-      <div class="num" id="pos">#1</div>
-      <div class="big">You are on the list</div>
-      <p class="sub">On December 31 you get early access and the founding member price first. Pola will glow for you.</p>
-      <div class="links"><a href="https://instagram.com/thepolarastudio" target="_blank" rel="noopener">Follow @thepolarastudio for sneak peeks</a></div>
-    </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <a class="go" href="/app?buy=founding">Become a founding member · €49</a>
+    <a class="go2" href="/app">Start free</a>
+    <div class="links"><a href="/install">How to add it to your Home Screen</a></div>
   </div>
 
   <p class="count" id="count" hidden></p>
@@ -135,27 +115,8 @@ button[disabled]{opacity:.6}
 <script>
 (function(){
   for(let i=0;i<14;i++){const s=document.createElement('i');s.className='spark';s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';s.style.animationDelay=(Math.random()*4)+'s';document.body.appendChild(s);}
-  const end=Date.parse('2026-12-31T00:00:00+01:00'),E={d:document.getElementById('td'),h:document.getElementById('th'),m:document.getElementById('tm'),s:document.getElementById('ts')};
-  const set=(el,v)=>{v=String(v).padStart(2,'0');if(el.textContent!==v){el.textContent=v;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}};
-  const tick=()=>{const ms=Math.max(0,end-Date.now());if(!ms){document.getElementById('tl').textContent='Opening today ✦';}set(E.d,Math.floor(ms/864e5));set(E.h,Math.floor(ms/36e5)%24);set(E.m,Math.floor(ms/6e4)%60);set(E.s,Math.floor(ms/1e3)%60);};tick();setInterval(tick,1000);
-  const q=new URLSearchParams(location.search),src=(q.get('src')||q.get('utm_source')||(document.referrer.includes('instagram')?'instagram':'direct')).slice(0,40);
   const countEl=document.getElementById('count');
-  fetch('/api/waitlist').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count>=20){countEl.innerHTML='<b>'+d.count+'</b> people are already on the list';countEl.hidden=false;}}).catch(()=>{});
-  const f=document.getElementById('f'),err=document.getElementById('err'),btn=document.getElementById('btn');
-  f.addEventListener('submit',async e=>{
-    e.preventDefault();err.textContent='';
-    const email=document.getElementById('email').value.trim(),ig=document.getElementById('ig').value.trim(),ok=document.getElementById('ok').checked;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.textContent='Please check your email address.';document.getElementById('email').focus();return;}
-    if(!ok){err.textContent='Please tick the box so we can email you when Polara opens.';return;}
-    btn.disabled=true;btn.textContent='Adding you…';
-    try{
-      const r=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,ig,src,consent:true})});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(d.error||'x');
-      document.getElementById('pos').textContent='#'+(d.position||1);
-      f.style.display='none';document.getElementById('done').style.display='flex';
-    }catch(e2){err.textContent='Something went wrong. Please try again in a minute.';btn.disabled=false;btn.textContent='Join the 2027 waitlist';}
-  });
+  fetch('/api/waitlist').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count>=20){countEl.innerHTML='<b>'+d.count+'</b> people joined before launch';countEl.hidden=false;}}).catch(()=>{});
 })();
 </script>
 </body>

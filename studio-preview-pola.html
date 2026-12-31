@@ -1601,7 +1601,7 @@ async function authed(url, body) {
   return fetch(url, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (tok || '') }, body: body ? JSON.stringify(body) : undefined });
 }
 async function webBuy(kind) {
-  if (!sb || !sbUser) { toast('Sign in first, then choose your plan.'); return; }
+  if (!sb || !sbUser) { try { localStorage.setItem('polara.buy', kind); } catch (e) {} if (sb) loginScreen('Sign in first ✦ Checkout opens right after.'); else toast('Sign in first, then choose your plan.'); return; }
   toast('Opening secure checkout…');
   try {
     const r = await authed('/api/checkout', { kind, path: PATH });
@@ -1671,6 +1671,8 @@ async function afterSignIn(user) {
   sbUser = user; ui.email = user.email || '';
   if (!S.settings.name && !ui.acct && ui.email) ui.acct = ui.email.split('@')[0].replace(/[._\d]+/g, ' ').trim().split(' ')[0].replace(/^./, c => c.toUpperCase());
   const el = document.getElementById('login'); if (el) el.remove();
+  let pendBuy = null; try { pendBuy = localStorage.getItem('polara.buy'); localStorage.removeItem('polara.buy'); } catch (e) {}
+  if (pendBuy) setTimeout(() => webBuy(pendBuy), 600);
   try {
     const { data } = await sb.from('planner_state').select('data,updated_at').eq('user_id', user.id).maybeSingle();
     const v = data && data.data;
